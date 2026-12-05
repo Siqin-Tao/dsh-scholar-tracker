@@ -1,0 +1,1641 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Readable } from 'node:stream'
+import { isMap, parseDocument, type Document, type YAMLMap } from 'yaml'
+import { SETTINGS_NAMESPACE, toEmailConfig, validateSettingsValue, type EmailSettingsValue } from './settings.js'
+import { openSettingsText, openSettingsValue, publicSettingsValue, sealSettingsText } from './settings-secrets.js'
+import {
+  isOAuth2Account,
+  mailHostProblem,
+  OUTLOOK_OAUTH2_CLIENT_ID,
+  parseAccountsYaml,
+  parseServerPresets,
+  presetNamesIn,
+  PROVIDER_PRESETS,
+  POP3_PRESETS,
+  resolveEmailSettings,
+  serializeAccountsYaml,
+  splitMailHost,
+  type EmailConfig,
+  type EndpointPreset,
+  type ProviderPreset,
+  type ServerPreset,
+} from './config.js'
+import {
+  clearTokenFor,
+  getFreshAccessToken,
+  oauth2StateOf,
+  pollDeviceFlow,
+  startDeviceFlow,
+  startGoogleFlow, pollGoogleFlow,
+  cancelOAuthFlow,
+  type OAuth2State,
+} from './oauth2.js'
+import { EmailPool, messageOf, redactCredentials } from './mail-client.js'
+import { AgentMailClient } from './agentmail.js'
+import { Pop3Client } from './pop3.js'
+import {
+  autodiscoverEmailServer,
+  extractDiscoveryDomain,
+  type AutodiscoverDependencies,
+  type AutodiscoverResult,
+} from './autodiscover.js'
+import type { ResolvedEmailConfig } from './config.js'
+import type { EmailWatchResult } from './types.js'
+
+/** Same-origin route the browser settings section talks to. */
+export const SETTINGS_ROUTE = '/_dsh/dsh-email/settings'
+export const SETTINGS_API_ROUTE = '/api/dsh-email/settings'
+export const WHALE_API_ROUTE = '/api/dsh-email/whale'
+const AUTHENTICATED_CARRIER = Symbol('DSH authenticated connection')
+
+/** Parser diagnostics can quote nearby YAML, including multiline passwords. */
+function safeSettingsMessage(error: unknown, fallback: string): string {
+  const message = messageOf(error, fallback)
+  if (/accountsYaml.*(?:YAML|解析)|(?:YAML|yaml).*(?:parse|syntax|错误)/i.test(message)) return 'accountsYaml 不是合法的 YAML，请检查账号配置。 / Invalid account YAML.'
+  return redactCredentials(message)
+}
+
+/** The connection carrier supplies authentication; a header alone never does. */
+function carrierVerdict(request: Request): { status: number; message: string } | undefined {
+  if (!['GET', 'POST'].includes(request.method)) return { status: 405, message: 'Use GET or POST' }
+  if (request.headers.get('x-dsh-email-settings') !== '1') return { status: 403, message: 'Open settings from DSH' }
+  const site = request.headers.get('sec-fetch-site')
+  const origin = request.headers.get('origin')
+  const desktop = origin === 'dsh-app://app'
+  if (site && !['same-origin', 'none'].includes(site) && !desktop) return { status: 403, message: 'Open settings from the same DSH session' }
+  if (origin && !desktop) {
+    try {
+      const source = new URL(origin)
+      if (!['http:', 'https:'].includes(source.protocol) || source.host !== (request.headers.get('host') || new URL(request.url).host)) throw new Error('origin mismatch')
+    } catch { return { status: 403, message: 'Open settings from the same DSH origin' } }
+  }
+  if (request.method === 'POST' && request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return { status: 415, message: 'Settings require application/json' }
+}
+
+/** Same-origin route serving the whale-girl courier image to the widget. */
+export const WHALE_ASSET_ROUTE = '/_dsh/dsh-email/assets/whale'
+
+const SKIN_PACKAGES = [
+  '@dsh-external/dsh-client-ui-skin-orca-link',
+  '@dsh-external/dsh-client-ui-skin-maid-atelier',
+]
+
+const WHALE_CREDIT = '鲸鱼娘：一创 上善（pixiv 62155430）· 二创 Small-tailqwq / dsh-deep-whale · CC BY-NC-SA 4.0（非商业）'
+
+/** Built-in original whale-maid courier artwork needs no third-party credit line. */
+const FALLBACK_CREDIT = ''
+
+export type WhaleMood = 'deliver' | 'happy' | 'check'
+
+const WHALE_MOOD_FILES: Record<WhaleMood, string> = {
+  deliver: 'whale-fallback.png',
+  happy: 'whale-happy.png',
+  check: 'whale-check.png',
+}
+
+export function parseWhaleMood(rawUrl?: unknown): WhaleMood {
+  if (typeof rawUrl !== 'string' || !rawUrl) return 'deliver'
+  try {
+    const parsed = new URL(rawUrl, 'http://localhost')
+    const mood = parsed.searchParams.get('mood')
+    if (mood === 'happy' || mood === 'check') return mood
+  } catch {
+    const match = /[?&]mood=(happy|check)\b/.exec(rawUrl)
+    if (match?.[1] === 'happy' || match?.[1] === 'check') return match[1]
+  }
+  return 'deliver'
+}
+
+/**
+ * One account as the settings page renders it: resolved connection parameters
+ * plus whether a password exists. Passwords themselves never cross this
+ * boundary — the card only needs to know if the field is filled.
+ */
+export interface AccountCardData {
+  proxyMode?: 'inherit' | 'direct' | 'custom'
+  hasProxy?: boolean
+  receiveProtocol?: 'imap' | 'pop3'
+  pop3?: Endpoint
+  name: string
+  /** undefined = 自定义服务器（无 provider 预设） */
+  provider?: string
+  /** 预设自带的显示名；没有 label 时省略，前端回退显示 provider 名 */
+  providerLabel?: string
+  user: string
+  hasPassword: boolean
+  /**
+   * How this account authenticates. An `oauth2` card shows the device-code
+   * login button instead of a 授权码, because Microsoft no longer accepts one.
+   */
+  authKind: 'oauth2' | 'password'
+  /**
+   * The `authKind` the account itself pins, when it pins one. `authKind` above
+   * is the effective verdict (which pane the editor shows); this is whether the
+   * user chose it, which is what the three-way selector has to render back —
+   * without it「自动」and「显式密码」look identical and the escape hatch is
+   * unreachable from the panel.
+   */
+  authKindDeclared?: 'oauth2' | 'password'
+  /**
+   * The application (client) id this account logs in through. Unlike a password
+   * this is not a secret — a public-client id travels in every device-code
+   * request — so the card carries the value itself and the editor can prefill
+   * it. Omitted when the account names none, which means the built-in
+   * registration below is the application that will be used.
+   */
+  clientId?: string
+  oauthProvider?: 'google' | 'microsoft'
+  hasClientSecret?: boolean
+  /**
+   * The application the login falls back to when the account names none: the
+   * community registration the plugin ships. Carried on the card so the editor
+   * can show which app the consent screen is about to name, instead of leaving
+   * the user to guess — and so「no id of its own」stops looking like an error
+   * that has to be fixed before a login can even start.
+   */
+  oauthDefaultClientId?: string
+  /** Display name for the From header, when the account sets one. */
+  senderName?: string
+  /** Login user when it differs from the visible address (`user`). */
+  authUser?: string
+  /** Whether a login password separate from `password` is stored. */
+  hasAuthPassword?: boolean
+  /** Login state of an OAuth2 account: none / a device code in flight / logged in. */
+  oauthState: OAuth2State
+  /** The mailbox address the stored token belongs to (OAuth2 accounts only). */
+  oauthUser?: string
+  imap: { host: string; port: number; secure: boolean }
+  smtp: { host: string; port: number; secure: boolean }
+  inboxFolder: string
+  isDefault: boolean
+}
+
+interface WhaleAsset {
+  file: string
+  contentType: string
+  /** true = 用户本地安装的 dsh-deep-whale 皮肤（CC BY-NC-SA 4.0，需署名）；false = 内置回退图 */
+  skin: boolean
+  credit: string
+}
+
+/** Endpoint defaults for a card whose account (and preset) names no host yet. */
+const IMAP_FALLBACK = { host: '', port: 993, secure: true }
+const SMTP_FALLBACK = { host: '', port: 465, secure: true }
+
+interface Endpoint {
+  host: string
+  port: number
+  secure: boolean
+}
+
+interface CardEndpointInput {
+  host?: string
+  /** Null selects an embedded port or the protocol default. Omission leaves a stored port alone. */
+  port?: number | null
+  secure?: boolean
+}
+
+/** One account card as the editor sends it back; every field is optional. */
+export interface AccountCardInput {
+  /** Empty clears the override; direct disables environment proxies; absent preserves it. */
+  proxy?: string
+  receiveProtocol?: 'imap' | 'pop3'
+  pop3?: CardEndpointInput
+  name?: string
+  /** Persisted account key before a UI rename. */
+  originalName?: string
+  provider?: string
+  user?: string
+  /**
+   * 授权码，三态契约：undefined = 本卡片没提供（保留 YAML 里已存的 password 键），
+   * '' = 明确清除（用户在 UI 里清空了密码框），非空 = 写入（数字/布尔先转字符串）。
+   * 卡片永远拿不到明文（snapshot 只给 hasPassword），所以「没提供」绝不能当成
+   * 「删除」：那会让每一次无关的卡片保存都静默清掉用户已存的授权码。
+   */
+  password?: string | number | boolean
+  /**
+   * OAuth2 应用（客户端）ID，三态契约与 password 相同：undefined = 本卡片没提供
+   * （保留 YAML 里已存的 clientId 键），'' = 明确清除（回到内置的社区应用），非空 =
+   * 写入。留空不等于不能用：内置注册就是默认值，这一栏是把默认值换成自己的应用。
+   */
+  clientId?: string
+  clientSecret?: string
+  oauthProvider?: 'google' | 'microsoft'
+  /**
+   * 发件显示名，三态契约同 clientId：undefined = 本卡片没提供（保留已存的
+   * senderName 键），'' = 明确清除，非空 = 写入。只改收件人看到的名称，发件地址
+   * 始终是 user。
+   */
+  senderName?: string
+  /**
+   * 登录账号（IMAP/SMTP 认证用），三态契约同上：undefined = 保留，'' = 清除（回到
+   * 用 user 登录），非空 = 写入。别名/中继场景下 user 是发件地址，它才是登录名。
+   */
+  authUser?: string
+  /**
+   * 登录账号自己的密码，三态契约与 password 完全相同（undefined = 保留已存的值，
+   * '' = 明确清除，非空 = 写入）。只有 authUser 与 user 不同、且密码也不一样时
+   * 才需要。
+   */
+  authPassword?: string
+  /**
+   * 认证方式覆盖，三态契约同上：undefined = 本卡片没提供（保留已存的 authKind 键），
+   * '' = 明确恢复「自动」（删掉该键，回到按 provider/主机派生），非空 = 钉住。
+   * 这是给仍能用应用密码连 Exchange Online 的租户（混合/本地部署、SMTP AUTH 未关）
+   * 留的退路，没有它，这类账号升级后只会看到「尚未登录」且无处可改。
+   */
+  authKind?: string
+  inboxFolder?: string
+  imap?: CardEndpointInput
+  smtp?: CardEndpointInput
+}
+
+/**
+ * One endpoint for the card, resolved from the provider preset: a preset value
+ * wins where it has one, and a placeholder closes whatever is still missing.
+ * Empty is a legitimate value — the card is the draft, not a validated config.
+ */
+function endpointOf(
+  preset: { host?: string; port?: number; secure?: boolean } | undefined,
+  fallback: Endpoint,
+): Endpoint {
+  const host = typeof preset?.host === 'string' ? preset.host : fallback.host
+  const port = typeof preset?.port === 'number' ? preset.port : fallback.port
+  const secure = typeof preset?.secure === 'boolean' ? preset.secure : fallback.secure
+  return { host, port, secure }
+}
+
+/**
+ * The endpoints a card shows, merged the way config resolution merges them: the
+ * account's own `host`/`port`/`secure` win over the preset's, because those are
+ * what the pool actually dials. A card that showed only the preset would name a
+ * host the plugin never connects to.
+ *
+ * The account mapping comes straight from user YAML, so every value is narrowed
+ * by type before it is merged — spreading a stray string or array would produce
+ * index keys rather than endpoints. A field of the wrong type is ignored here
+ * exactly as `endpointOf` ignores one in a preset.
+ */
+function accountEndpoint(
+  preset: ProviderPreset['imap'] | ServerPreset['imap'] | undefined,
+  own: unknown,
+  fallback: Endpoint,
+): Endpoint {
+  const declared = own !== null && typeof own === 'object' && !Array.isArray(own) ? own as Record<string, unknown> : {}
+  return endpointOf({
+    host: typeof declared.host === 'string' && declared.host !== '' ? declared.host : preset?.host,
+    port: typeof declared.port === 'number' ? declared.port : preset?.port,
+    secure: typeof declared.secure === 'boolean' ? declared.secure : preset?.secure,
+  }, fallback)
+}
+
+/**
+ * Build the account cards for an accounts mapping. Parse-only by contract: a
+ * half-filled account is exactly what the user is typing, so it must still
+ * render as a card. Nothing here resolves, validates or touches the network —
+ * an unknown provider degrades that one card's endpoints, never the list.
+ *
+ * Explicit account endpoints override the preset, exactly as in connection
+ * resolution. The card reports them for display without writing them back.
+ *
+ * `tokens` is the OAuth2 login state, looked up once per snapshot rather than
+ * per card: the token file is read from disk, and a card is rendered on every
+ * keystroke of the settings editor.
+ */
+function buildAccountCards(
+  raw: Record<string, unknown>,
+  defaultAccount: string | undefined,
+  presets: Record<string, ServerPreset>,
+  tokens: (name: string, user: string,clientId?:string,provider?:'google'|'microsoft',secret?:string) => { state: OAuth2State; user?: string } = () => ({ state: 'none' }),
+): AccountCardData[] {
+  const list: AccountCardData[] = []
+  for (const [name, value] of Object.entries(raw)) {
+    const account = value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : {}
+    const providerName = typeof account.provider === 'string' && account.provider !== '' ? account.provider : undefined
+    const preset = providerName === undefined ? undefined : providerOf(providerName, presets)
+    const imap = accountEndpoint(preset?.imap, account.imap, IMAP_FALLBACK)
+    const pop3 = accountEndpoint({ host: POP3_PRESETS[providerName ?? ''] ?? '', port: 995, secure: true }, account.pop3, { host: '', port: 995, secure: true })
+    pop3.host = pop3.host.trim() || POP3_PRESETS[providerName ?? ''] || ''
+    // The same verdict resolution reaches: the provider, or the Exchange Online
+    // host a custom preset or a hand-written endpoint points at. An account that
+    // pins `authKind` in its YAML outranks the derivation, exactly as it does in
+    // config resolution — a card that disagreed with the pool would offer an
+    // OAuth2 login for a mailbox that authenticates with a password.
+    const pinned = typeof account.authKind === 'string' ? account.authKind.trim().toLowerCase() : ''
+    const authKind: 'oauth2' | 'password' = pinned === 'oauth2' || pinned === 'password'
+      ? pinned
+      : isOAuth2Account(providerName, imap.host) ? 'oauth2' : 'password'
+    const user = typeof account.user === 'string' ? account.user : ''
+    // A public-client id is not a secret, so unlike the password it is handed
+    // back for the editor to prefill: an account that names no application logs
+    // in with the built-in one, and the card has to say which that is.
+    const clientId = typeof account.clientId === 'string' ? account.clientId.trim() : ''
+    const oauthProvider = account.oauthProvider === 'google' || account.oauthProvider === 'microsoft' ? account.oauthProvider : providerName === 'gmail' || imap.host.toLowerCase() === 'imap.gmail.com' ? 'google' : 'microsoft'
+    const oauthDefaultClientId = authKind === 'oauth2' && oauthProvider === 'microsoft' && clientId === '' ? OUTLOOK_OAUTH2_CLIENT_ID : ''
+    // The display name and the login user are not secrets, so — like clientId —
+    // the card hands them back for the editor to prefill. A separate login
+    // password is a secret and only ever reported as a boolean.
+    const senderName = typeof account.senderName === 'string' ? account.senderName.trim() : ''
+    const authUser = typeof account.authUser === 'string' ? account.authUser.trim() : ''
+    const oauth = authKind === 'oauth2' ? tokens(name, user,clientId,oauthProvider,typeof account.clientSecret==='string'?account.clientSecret:undefined) : { state: 'none' as OAuth2State }
+    list.push({
+      proxyMode: account.proxy === 'direct' ? 'direct' : typeof account.proxy === 'string' && account.proxy.trim() !== '' ? 'custom' : 'inherit',
+      hasProxy: typeof account.proxy === 'string' && account.proxy.trim() !== '' && account.proxy !== 'direct',
+      ...(account.receiveProtocol === 'pop3' ? { receiveProtocol: 'pop3' as const } : {}),
+      pop3,
+      name,
+      provider: providerName,
+      ...(preset?.label !== undefined && preset.label !== '' ? { providerLabel: preset.label } : {}),
+      user,
+      hasPassword: typeof account.password === 'string' && account.password !== '' || typeof account.apiKey === 'string' && account.apiKey !== '',
+      authKind,
+      oauthProvider,hasClientSecret: typeof account.clientSecret === 'string' && account.clientSecret !== '',
+      ...(pinned === 'oauth2' || pinned === 'password' ? { authKindDeclared: pinned } : {}),
+      ...(clientId !== '' ? { clientId } : {}),
+      ...(oauthDefaultClientId !== '' ? { oauthDefaultClientId } : {}),
+      ...(senderName !== '' ? { senderName } : {}),
+      ...(authUser !== '' ? { authUser } : {}),
+      ...(typeof account.authPassword === 'string' && account.authPassword !== '' ? { hasAuthPassword: true } : {}),
+      oauthState: oauth.state,
+      ...(oauth.user !== undefined ? { oauthUser: oauth.user } : {}),
+      imap,
+      smtp: accountEndpoint(preset?.smtp, account.smtp, SMTP_FALLBACK),
+      inboxFolder: typeof account.inboxFolder === 'string' && account.inboxFolder !== '' ? account.inboxFolder : 'INBOX',
+      isDefault: name === defaultAccount,
+    })
+  }
+  return list
+}
+
+/**
+ * Parse the custom preset table. A broken text degrades to "no custom presets"
+ * and reports why: the account cards must keep rendering so the user can fix
+ * the YAML, and the writer must reach the same verdict as the reader — a name
+ * that exists only in an unparseable table is not a name.
+ */
+function customPresetsOf(serverPresets: string | undefined): { custom: Record<string, ServerPreset>; error?: string } {
+  try {
+    return { custom: parseServerPresets(serverPresets ?? '') as Record<string, ServerPreset> }
+  } catch (error) {
+    return { custom: {}, error: messageOf(error, 'serverPresets 解析失败') }
+  }
+}
+
+/** The 8 built-in presets plus whatever the user defined in serverPresets. */
+function presetsSnapshot(serverPresets: string | undefined) {
+  const builtin: Record<string, ProviderPreset> = {}
+  for (const [name, preset] of Object.entries(PROVIDER_PRESETS)) {
+    builtin[name] = { imap: { ...preset.imap }, smtp: { ...preset.smtp } }
+  }
+  return { builtin, ...customPresetsOf(serverPresets) }
+}
+
+/**
+ * Resolve a provider name to its preset, in the same order resolveAccount()
+ * uses: the 8 built-ins first, then the custom serverPresets. A name that
+ * matches neither (or an inherited Object member) has no preset.
+ */
+function providerOf(name: string, custom: Record<string, ServerPreset>): EndpointPreset | undefined {
+  if (Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, name)) return PROVIDER_PRESETS[name]
+  return Object.prototype.hasOwnProperty.call(custom, name) ? custom[name] : undefined
+}
+
+/**
+ * Decide which account is the default, mirroring resolveEmailSettings' order
+ * (explicit default, then a lone account, then the YAML's own defaultAccount,
+ * then an account literally named "default"). Returns the overall error for a
+ * mapping that cannot be adjudicated at all.
+ */
+function adjudicateAccounts(
+  raw: Record<string, unknown>,
+  yamlDefault: string | undefined,
+  rowDefault: string | undefined,
+): { defaultAccount?: string; error?: string } {
+  const names = Object.keys(raw)
+  if (names.length === 0) {
+    // No accounts in the YAML: nothing to adjudicate, but a row-level default
+    // is still worth reporting.
+    const row = (rowDefault ?? '').trim()
+    return row === '' ? {} : { defaultAccount: row }
+  }
+  const explicit = (rowDefault ?? '').trim()
+  if (explicit !== '') {
+    if (!names.includes(explicit)) {
+      return { error: `defaultAccount "${explicit}" 不存在，可用账号：${names.join('、')}` }
+    }
+    return { defaultAccount: explicit }
+  }
+  if (names.length === 1) return { defaultAccount: names[0] }
+  if (yamlDefault !== undefined && names.includes(yamlDefault)) return { defaultAccount: yamlDefault }
+  if (names.includes('default')) return { defaultAccount: 'default' }
+  return { error: `配置了多个账号（${names.join('、')}），请设置 defaultAccount 指定默认账号` }
+}
+
+/**
+ * True for a document that carries no mapping at all: blank text, or nothing
+ * but comments. parseAccountsYaml rejects both, but for the editor "empty" is
+ * a legitimate state ("no accounts yet"), not a syntax error.
+ */
+function isBlankAccountsText(text: string): boolean {
+  return text.split('\n').every(line => {
+    const trimmed = line.trim()
+    return trimmed === '' || trimmed.startsWith('#')
+  })
+}
+
+interface AccountsDraft {
+  defaultAccount?: string
+  error?: string
+  list: AccountCardData[]
+}
+
+/**
+ * Parse accountsYaml text into cards. Never throws: the editor calls this on
+ * every keystroke, so a half-typed document is the normal case and comes back
+ * as an error field rather than as an HTTP failure.
+ *
+ * The parsed mapping stays inside this function. It carries plaintext
+ * passwords, and the editor only ever consumes the cards — which project
+ * `hasPassword` instead of the secret — so no raw account leaves here.
+ */
+function readAccountsDraft(
+  text: string,
+  presets: Record<string, ServerPreset>,
+  rowDefault?: string,
+  tokens: (name: string, user: string,clientId?:string,provider?:'google'|'microsoft',secret?:string) => { state: OAuth2State; user?: string } = () => ({ state: 'none' }),
+): AccountsDraft {
+  if (isBlankAccountsText(text)) {
+    const { defaultAccount, error } = adjudicateAccounts({}, undefined, rowDefault)
+    return { ...(defaultAccount !== undefined ? { defaultAccount } : {}), list: [], ...(error !== undefined ? { error } : {}) }
+  }
+  let raw: Record<string, unknown> = {}
+  let yamlDefault: string | undefined
+  try {
+    const parsed = parseAccountsYaml(text)
+    raw = parsed.map as unknown as Record<string, unknown>
+    yamlDefault = parsed.defaultAccount
+  } catch (caught) {
+    // No mapping could be read: report it and hand back an empty draft.
+    const message = messageOf(caught, 'accountsYaml 解析失败')
+    return { list: [], error: message.includes('对象映射') ? 'accountsYaml 必须是一个对象映射（账号名 -> 账号配置）' : safeSettingsMessage(caught, 'accountsYaml 解析失败') }
+  }
+  const verdict = adjudicateAccounts(raw, yamlDefault, rowDefault)
+  return {
+    ...(verdict.defaultAccount !== undefined ? { defaultAccount: verdict.defaultAccount } : {}),
+    list: buildAccountCards(raw, verdict.defaultAccount, presets, tokens),
+    ...(verdict.error !== undefined ? { error: verdict.error } : {}),
+  }
+}
+
+/**
+ * The OAuth2 login state lookup for a card list. The token file is read once
+ * and answered from memory afterwards: the editor calls parseAccounts on every
+ * keystroke, and one disk read per card would be paid on each of them.
+ */
+function tokenLookup() {
+  const cache = new Map<string, { state: OAuth2State; user?: string }>()
+  return (name:string, user:string,clientId?:string,provider?:'google'|'microsoft',secret?:string) => {
+    const key = JSON.stringify([name,user,clientId,provider,secret])
+    const hit = cache.get(key)
+    if (hit !== undefined) return hit
+    const fresh = oauth2StateOf(name, user,clientId,provider,secret)
+    cache.set(key, fresh)
+    return fresh
+  }
+}
+
+/** The raw key a Pair is stored under (an unquoted `163:` parses as a number). */
+function rawKeyOf(pair: { key: unknown }): unknown {
+  const key = pair.key
+  return key !== null && typeof key === 'object' && 'value' in key ? (key as { value: unknown }).value : key
+}
+
+/** A Pair's key as text, so lookups match `163:` and `"163":` alike. */
+function keyTextOf(pair: { key: unknown }): string {
+  return String(rawKeyOf(pair))
+}
+
+/**
+ * Write one known account field: an empty or absent value deletes the key
+ * instead of storing '' (a stored provider: '' resolves as 「provider "" 未知」).
+ */
+function writeField(node: YAMLMap, key: string, value: unknown): void {
+  if (value === undefined || value === '') {
+    node.delete(key)
+    return
+  }
+  node.set(key, value)
+}
+
+/** A scalar/sequence value cannot carry account fields; swap in a map. */
+function ensureMap(doc: Document, node: YAMLMap, key: unknown): YAMLMap {
+  const existing = node.get(key, true)
+  if (isMap(existing)) return existing
+  const fresh = doc.createNode({}) as unknown as YAMLMap
+  // Set under the *stored* key, not its text form: `163:` parses as the number
+  // 163, and set('163', …) would add a second, quoted key beside it.
+  node.set(key, fresh)
+  return fresh
+}
+
+/**
+ * Wash the endpoint fields out of one stored imap/smtp node.
+ *
+ * An account stores a provider id; host/port/secure are expanded from the
+ * preset at resolution time, so a hand-written copy is stale by definition and
+ * must not survive an edit. Only those three keys go: an advanced key the card
+ * does not model (socketTimeoutMs, connectionTimeoutMs) is not an endpoint and
+ * stays exactly where it was. An endpoint map left with nothing in it is
+ * removed, so the account keeps only the fields that still mean something.
+ */
+function washEndpoint(account: YAMLMap, key: 'imap' | 'smtp'): void {
+  const target = account.get(key, true)
+  if (!isMap(target)) return
+  for (const field of ['host', 'port', 'secure']) target.delete(field)
+  if (target.items.length === 0) account.delete(key)
+}
+
+/**
+ * Write one card endpoint into the account's own `imap`/`smtp`/`pop3` map.
+ *
+ * Only a custom-server account (no provider) and a POP3 account store their
+ * endpoints on the account; a provider-backed IMAP account gets them from the
+ * preset at resolution time. An empty host means "the card has nothing to say
+ * about this endpoint", so the key is removed rather than left behind pointing
+ * at the server the user just cleared.
+ */
+function normalizeCardEndpoint(key: 'imap' | 'smtp' | 'pop3', endpoint: CardEndpointInput): { host: string; port?: number; secure?: boolean } | undefined {
+  const { port: explicitPort } = endpoint
+  if (explicitPort != null && (!Number.isInteger(explicitPort) || explicitPort < 1 || explicitPort > 65535)) {
+    throw new Error(key.toUpperCase() + ' 端口必须在 1-65535 之间')
+  }
+  if (endpoint.secure !== undefined && typeof endpoint.secure !== 'boolean') throw new Error('TLS 开关必须为布尔值')
+  if (endpoint.host !== undefined && typeof endpoint.host !== 'string') throw new Error(key.toUpperCase() + ' 主机地址无效')
+  const { host, port: embeddedPort } = splitMailHost(endpoint.host)
+  if (host === '') return undefined
+  const problem = mailHostProblem(host)
+  if (problem !== undefined) throw new Error(key.toUpperCase() + ' 主机地址无效（' + problem + '）；只填服务器地址，例如 mail.example.com')
+  const defaultPort = key === 'imap' ? IMAP_FALLBACK.port : key === 'smtp' ? SMTP_FALLBACK.port : 995
+  const port = explicitPort ?? embeddedPort ?? (explicitPort === null ? defaultPort : undefined)
+  return { host, ...(port !== undefined ? { port } : {}), ...(endpoint.secure !== undefined ? { secure: endpoint.secure } : {}) }
+}
+
+function writeEndpoint(doc: Document, account: YAMLMap, key: 'imap' | 'smtp' | 'pop3', endpoint: CardEndpointInput): void {
+  const normalized = normalizeCardEndpoint(key, endpoint)
+  if (!normalized) {
+    account.delete(key)
+    return
+  }
+  const target = ensureMap(doc, account, key)
+  for (const [field, value] of Object.entries(normalized)) target.set(field, value)
+}
+
+/**
+ * The `provider` value that may be written back to accountsYaml.
+ *
+ * The account stores a provider *id* and nothing else, so a name the provider
+ * table can resolve is exactly what belongs in the document: a built-in preset,
+ * or a custom `serverPresets` entry (resolveAccount() consults built-ins first
+ * and then the custom table). Anything else — a name the user typed that no
+ * preset defines, '' — is dropped, because persisting it would only produce
+ * 「账号 "work" 的 provider "corp" 未知」 on the very next connection.
+ *
+ * `customNames` is the set of preset names in effect for this request. The card
+ * editor posts its own control bundle, and an older front end sends no
+ * serverPresets at all: the empty set then reproduces the previous
+ * "built-ins only" behaviour rather than inventing names.
+ *
+ * hasOwnProperty, not a plain lookup: `constructor`/`toString` must not be
+ * mistaken for preset names through the prototype chain.
+ */
+function persistedProvider(provider: unknown, customNames: ReadonlySet<string>): string | undefined {
+  if (typeof provider !== 'string' || provider === '') return undefined
+  if (provider === 'agentmail' || provider === 'agentmail-eu') return provider
+  if (Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, provider)) return provider
+  return customNames.has(provider) ? provider : undefined
+}
+
+/**
+ * Mirror of config.ts' normalizeAccountForYaml for the card shape: provider ''
+ * disappears (writing it back resolves as 「provider "" 未知」) and a numeric
+ * password becomes a string (YAML would otherwise read back a number).
+ *
+ * A provider-backed card's `imap`/`smtp` are deliberately *not* written: an
+ * account stores a provider id, and the endpoints are expanded from the preset
+ * table at resolution time. Writing them back would freeze a stale copy of a
+ * preset the user may later edit. A custom-server card (no provider) is the
+ * exception — its endpoints exist nowhere else, so they are written.
+ *
+ * `inheritedPassword` is the value stored in the source YAML for this account.
+ * It is used only when the card carries no password at all — see the three-state
+ * contract on AccountCardInput: the card omits the field whenever the editor has
+ * nothing to say about it, which must leave the stored secret untouched.
+ */
+function normalizeCardForYaml(
+  card: AccountCardInput,
+  customNames: ReadonlySet<string>,
+  inheritedPassword?: unknown,
+  inheritedAuthPassword?: unknown,
+  inheritedProxy?: unknown,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  if (card.proxy === undefined) { if (inheritedProxy !== undefined) out.proxy = inheritedProxy }
+  else if (card.proxy.trim() !== '') out.proxy = card.proxy.trim()
+  if (card.receiveProtocol !== undefined) out.receiveProtocol = card.receiveProtocol
+  if (card.pop3 !== undefined) {
+    const pop3 = normalizeCardEndpoint('pop3', card.pop3)
+    if (pop3) out.pop3 = pop3
+  }
+  if (card.receiveProtocol === 'pop3' && card.smtp !== undefined) {
+    const smtp = normalizeCardEndpoint('smtp', card.smtp)
+    if (smtp) out.smtp = smtp
+  }
+  const provider = persistedProvider(card.provider, customNames)
+  if (provider !== undefined) out.provider = provider
+  // A custom-server account (no provider) carries its endpoints itself: there is
+  // no preset to expand them from. A provider-backed account's endpoints stay
+  // out of the document so they cannot freeze a stale copy of its preset. Only a
+  // card that explicitly names no provider counts — an unknown provider name is
+  // not a server choice.
+  if (typeof card.provider !== 'string' || card.provider.trim() === '') {
+    if (provider === undefined && card.receiveProtocol !== 'pop3') {
+      for (const key of ['imap', 'smtp'] as const) {
+        const endpoint = card[key]
+        if (endpoint === undefined) continue
+        const normalized = normalizeCardEndpoint(key, endpoint)
+        if (normalized) out[key] = normalized
+      }
+    }
+  }
+  if (card.user !== undefined) out.user = card.user
+  if (card.password === undefined) {
+    // 未提供 = 保持原样，且原样包括「原来是什么类型」：数字密码原样留下数字。
+    if (inheritedPassword !== undefined) out.password = inheritedPassword
+  } else if (card.password === '') {
+    // '' = 明确清除：不写 password 键。
+  } else {
+    out.password = typeof card.password === 'number' || typeof card.password === 'boolean'
+      ? String(card.password)
+      : card.password
+  }
+  // Same three-state contract as the in-place writer: a card that does not
+  // model the field says nothing about it, '' clears it, a value is written
+  // trimmed. Losing this on the degraded path would silently log the account
+  // out of its application.
+  if (card.clientId !== undefined) {
+    const clientId = String(card.clientId).trim()
+    if (clientId !== '') out.clientId = clientId
+  }
+  // '' means「back to automatic」, which is the absence of the key.
+  if (card.authKind !== undefined) {
+    const authKind = String(card.authKind).trim().toLowerCase()
+    if (authKind !== '') out.authKind = authKind
+  }
+  if (card.inboxFolder !== undefined) out.inboxFolder = card.inboxFolder
+  if (card.senderName !== undefined) {
+    const senderName = String(card.senderName).trim()
+    if (senderName !== '') out.senderName = senderName
+  }
+  if (card.authUser !== undefined) {
+    const authUser = String(card.authUser).trim()
+    if (authUser !== '') out.authUser = authUser
+  }
+  if (card.authPassword === undefined) {
+    // Same contract as password: a card that says nothing must not delete it.
+    if (inheritedAuthPassword !== undefined) out.authPassword = inheritedAuthPassword
+  } else if (card.authPassword !== '') {
+    out.authPassword = String(card.authPassword)
+  }
+  return out
+}
+
+/** One secret key stored in the source YAML for one account, if it is there. */
+function storedSecretOf(raw: Record<string, unknown>, name: string, key: string): { present: boolean; value: unknown } {
+  const account = raw[name]
+  if (account === null || typeof account !== 'object' || Array.isArray(account)) return { present: false, value: undefined }
+  if (!Object.prototype.hasOwnProperty.call(account, key)) return { present: false, value: undefined }
+  return { present: true, value: (account as Record<string, unknown>)[key] }
+}
+
+function storedPasswordOf(raw: Record<string, unknown>, name: string): { present: boolean; value: unknown } {
+  return storedSecretOf(raw, name, 'password')
+}
+
+function storedAuthPasswordOf(raw: Record<string, unknown>, name: string): { present: boolean; value: unknown } {
+  return storedSecretOf(raw, name, 'authPassword')
+}
+
+/**
+ * Fallback writer: loses comments but keeps the semantics the cards describe.
+ *
+ * `source` is the draft being replaced, re-read only to recover passwords the
+ * cards do not carry — a card never holds a plaintext password, so without this
+ * every degraded save would silently drop the stored secrets. The read is
+ * best-effort by nature: this path is reached precisely when the document could
+ * not be edited in place, and an unparseable document cannot lend its passwords
+ * back. When that happens and a card has nothing to say about its password, the
+ * secret is gone and `passwordsDropped` says so.
+ */
+function fallbackSerialize(
+  cards: AccountCardInput[],
+  defaultAccount: string,
+  source: string,
+  customNames: ReadonlySet<string>,
+): { accountsYaml: string; passwordsDropped?: boolean } {
+  let stored: Record<string, unknown> | undefined
+  try {
+    stored = parseAccountsYaml(source).map as unknown as Record<string, unknown>
+  } catch {
+    stored = undefined
+  }
+  let passwordsDropped = false
+  const raw: Record<string, unknown> = {}
+  for (const card of cards) {
+    const name = card.name as string
+    let inherited: unknown
+    let inheritedAuthPassword: unknown
+    let inheritedProxy: unknown
+    if (stored === undefined) {
+      // Nothing could be read back: a silent card may be losing a real secret.
+      if (card.password === undefined) passwordsDropped = true
+    } else {
+      const { present, value } = storedPasswordOf(stored, name)
+      if (present) inherited = value
+      const auth = storedAuthPasswordOf(stored, name)
+      if (auth.present) inheritedAuthPassword = auth.value
+      const proxy = storedSecretOf(stored, name, 'proxy')
+      if (proxy.present) inheritedProxy = proxy.value
+    }
+    const normalized = normalizeCardForYaml(card, customNames, inherited, inheritedAuthPassword, inheritedProxy)
+    raw[name] = normalized
+    const previous = stored?.[card.originalName || name] as Record<string,unknown>|undefined
+    const sameClient = card.clientId === undefined || card.clientId === previous?.clientId
+    const sameIssuer = normalized.provider === previous?.provider
+    const secret = card.clientSecret ?? (sameClient && sameIssuer ? previous?.clientSecret : undefined)
+    if (typeof secret === 'string' && secret) normalized.clientSecret = secret
+    if (card.oauthProvider) normalized.oauthProvider = card.oauthProvider
+  }
+  return {
+    accountsYaml: serializeAccountsYaml(raw, defaultAccount),
+    ...(passwordsDropped ? { passwordsDropped: true } : {}),
+  }
+}
+
+/**
+ * Rewrite the accountsYaml draft from the card list.
+ *
+ * The card list is the complete desired set: an account key the cards do not
+ * name is removed, a name the document does not have is created, and a renamed
+ * card therefore deletes the old key and adds the new one. Editing happens on
+ * the parsed Document so comments survive and unknown keys (socketTimeoutMs,
+ * …) stay exactly where they were.
+ */
+function serializeAccountsDraft(
+  source: string,
+  cards: AccountCardInput[],
+  defaultAccount: string,
+  customNames: ReadonlySet<string>,
+): { accountsYaml: string; commentsDropped?: boolean; passwordsDropped?: boolean } {
+  const doc = parseDocument(source)
+  // parseDocument never throws — a broken document surfaces as doc.errors, and
+  // String(doc) then refuses to run at all. Degrade to the stringify path.
+  if (doc.errors.length > 0) return { ...fallbackSerialize(cards, defaultAccount, source, customNames), commentsDropped: true }
+  let root: YAMLMap
+  if (doc.contents === null) {
+    root = doc.createNode({}) as unknown as YAMLMap
+    doc.contents = root as any
+  } else if (isMap(doc.contents)) {
+    root = doc.contents as YAMLMap
+  } else {
+    // A sequence or scalar document cannot carry accounts at all.
+    return { ...fallbackSerialize(cards, defaultAccount, source, customNames), commentsDropped: true }
+  }
+
+  const desired = new Set(cards.map(card => card.name as string))
+  if (desired.size !== cards.length) throw new Error('账号名重复，不能覆盖已有账号')
+  // Rename the YAML node before filtering, retaining secrets and advanced keys.
+  // originalName may already have been renamed by a preceding auto-save.
+  const renameTargets = new Set<string>()
+  for (const card of cards) {
+    const from = card.originalName
+    const to = card.name as string
+    if (!from || from === to || !root.has(from)) continue
+    if (root.has(to) || renameTargets.has(from)) throw new Error('账号名已存在，不能覆盖已有账号')
+    const pair = root.items.find(item => keyTextOf(item) === from)
+    if (pair !== undefined) {
+      pair.key = doc.createNode(to)
+      renameTargets.add(from)
+    }
+  }
+  const seen = new Set<string>()
+  for (const pair of [...root.items]) {
+    const name = keyTextOf(pair)
+    if (name === 'defaultAccount') continue
+    // Remove accounts the cards dropped, and collapse a duplicate spelling
+    // (`163:` and `"163":`) onto a single key.
+    if (!desired.has(name) || seen.has(name)) {
+      root.delete(rawKeyOf(pair))
+      continue
+    }
+    seen.add(name)
+  }
+
+  for (const card of cards) {
+    const name = card.name as string
+    const pair = root.items.find(item => keyTextOf(item) === name)
+    let account: YAMLMap
+    if (pair === undefined) {
+      account = doc.createNode({}) as unknown as YAMLMap
+      root.set(name, account)
+    } else {
+      // Reuse the stored key node (163 vs "163") so the name keeps its spelling.
+      account = ensureMap(doc, root, rawKeyOf(pair))
+    }
+    // The provider is the account's whole connection identity: a resolvable
+    // preset name is written, anything else deletes the key. Endpoints are
+    // never written — a stored copy is washed out below instead.
+    const previousProvider = account.get('provider')
+    const nextProvider = persistedProvider(card.provider, customNames)
+    if (nextProvider !== previousProvider || card.clientId !== undefined && String(card.clientId).trim() !== String(account.get('clientId') || '').trim()) account.delete('clientSecret')
+    if (nextProvider !== previousProvider) account.delete('oauthProvider')
+    if (card.clientSecret !== undefined) writeField(account,'clientSecret',String(card.clientSecret))
+    if (card.oauthProvider !== undefined) {
+      if (!['google','microsoft'].includes(card.oauthProvider)) throw new Error('Invalid OAuth provider')
+      writeField(account,'oauthProvider',card.oauthProvider)
+    }
+    const apiProvider = (value: unknown) => value === 'agentmail' || value === 'agentmail-eu'
+    const switchingToManual = typeof previousProvider === 'string' && nextProvider === undefined
+      && !card.provider && (card.imap !== undefined || card.pop3 !== undefined)
+    if (switchingToManual || apiProvider(previousProvider) !== apiProvider(nextProvider)) {
+      account.delete('password'); account.delete('apiKey'); account.delete('authPassword'); account.delete('authKind')
+    }
+    if (switchingToManual) account.delete('clientId')
+    if (card.password !== undefined && apiProvider(nextProvider)) account.delete('apiKey')
+    writeField(account, 'provider', nextProvider)
+    writeField(account, 'user', card.user)
+    // senderName / authUser are plain three-state fields (undefined = 保持原样,
+    // '' = 清除, 非空 = 写入) — writeField already implements exactly that.
+    // An undefined field means "this card says nothing" — writeField would read
+    // that as「delete」, so the guard has to live here, not inside it.
+    if (card.senderName !== undefined) writeField(account, 'senderName', String(card.senderName).trim())
+    if (card.authUser !== undefined) writeField(account, 'authUser', String(card.authUser).trim())
+    if (card.proxy !== undefined) {
+      if (typeof card.proxy !== 'string') throw new Error('代理地址必须是文本')
+      writeField(account, 'proxy', card.proxy.trim())
+    }
+    // authPassword is a secret and follows the password contract verbatim: the
+    // card never carries the plaintext, so an omitted field must leave the
+    // stored key — value, position and comment — untouched.
+    if (card.authPassword === undefined) {
+      // 未提供 = 保持原样：什么都不写。
+    } else if (card.authPassword === '') {
+      account.delete('authPassword')
+    } else {
+      account.set('authPassword', String(card.authPassword))
+    }
+    // Password is three-state, unlike every other field: the card is never given
+    // the plaintext (snapshot exposes hasPassword only), so an omitted password
+    // means "the editor has nothing to say" and the stored key must survive
+    // untouched — value, position and comment. Only an explicit '' clears it.
+    if (card.password === undefined) {
+      // 未提供 = 保持原样：什么都不写。
+    } else if (card.password === '') {
+      account.delete('password')
+    } else {
+      // Same coercion as normalizeAccountForYaml: a numeric password must be
+      // written as a string, or YAML reads it back as a number.
+      account.set('password', typeof card.password === 'number' || typeof card.password === 'boolean'
+        ? String(card.password)
+        : card.password)
+    }
+    // clientId is three-state for the same reason: a card that does not model
+    // the field — a password account, an older editor — has nothing to say about
+    // it, and a value the user typed into the YAML must survive an unrelated
+    // save. Only an explicit '' clears it.
+    if (card.clientId === undefined) {
+      // 未提供 = 保持原样：什么都不写。
+    } else {
+      writeField(account, 'clientId', String(card.clientId).trim())
+    }
+    // Same three states, and here '' is meaningful rather than merely empty: it
+    // takes the pin back off, returning the account to the derivation.
+    if (card.authKind !== undefined) {
+      writeField(account, 'authKind', String(card.authKind).trim().toLowerCase())
+    }
+    writeField(account, 'inboxFolder', card.inboxFolder)
+    if (card.receiveProtocol !== undefined) {
+      if (!['imap', 'pop3'].includes(card.receiveProtocol)) throw new Error('收信协议只能是 IMAP 或 POP3')
+      account.set('receiveProtocol', card.receiveProtocol)
+    }
+    // Endpoints are never written for a provider-backed account: they come from
+    // the preset, or from what the account already stores. They are washed only
+    // when the provider actually changed, because that is the one case where the
+    // stored copy is stale by definition — it belongs to the previous provider.
+    // Washing on every save would repoint a self-hosted account at the preset
+    // merely because the user opened this panel.
+    if (nextProvider !== undefined && nextProvider !== previousProvider) {
+      washEndpoint(account, 'imap')
+      washEndpoint(account, 'smtp')
+      account.delete('pop3')
+    }
+    // A POP3 account stores its own endpoints regardless of provider: the
+    // protocol is an account-level choice, not something a preset can supply.
+    if (card.receiveProtocol === 'pop3') {
+      for (const key of ['pop3', 'smtp'] as const) {
+        const endpoint = card[key]
+        if (endpoint) writeEndpoint(doc, account, key, endpoint)
+      }
+    }
+    // A custom-server account (no provider) has no preset to expand from, so its
+    // endpoints live on the account itself. A provider-backed IMAP account never
+    // writes them, and the wash above removed any stale copy when it changed.
+    // Only a card that explicitly names no provider counts: an unknown provider
+    // name is not a server choice, and must not be reinterpreted as one.
+    const customServer = typeof card.provider !== 'string' || card.provider.trim() === ''
+    if (customServer && nextProvider === undefined && card.receiveProtocol !== 'pop3') {
+      for (const key of ['imap', 'smtp'] as const) {
+        const endpoint = card[key]
+        if (endpoint) writeEndpoint(doc, account, key, endpoint)
+      }
+    }
+  }
+
+  if (defaultAccount !== '') root.set('defaultAccount', defaultAccount)
+  else root.delete('defaultAccount')
+
+  // No accounts left: '' (never '{}'). resolveEmailSettings decides "is the
+  // YAML authoritative" with .trim(), so an empty mapping must stay empty.
+  const accountKeys = root.items.filter(pair => keyTextOf(pair) !== 'defaultAccount').length
+  if (accountKeys === 0) return { accountsYaml: '' }
+  return { accountsYaml: String(doc) }
+}
+
+const whaleCache = new Map<WhaleMood, WhaleAsset | null>()
+
+function pickFromDir(dir: string): string | null {
+  let names: string[] = []
+  try {
+    names = readdirSync(dir)
+  } catch {
+    return null
+  }
+  const images = names.filter(name => /\.(webp|png|jpe?g)$/i.test(name))
+  if (images.length === 0) return null
+  const preferred = images.find(name => /^light-hero/i.test(name)) ?? images.find(name => /^light-active/i.test(name))
+  return join(dir, preferred ?? images[0])
+}
+
+function contentTypeOf(file: string): string {
+  if (/\.webp$/i.test(file)) return 'image/webp'
+  if (/\.jpe?g$/i.test(file)) return 'image/jpeg'
+  return 'image/png'
+}
+
+/**
+ * Locate the whale-girl artwork at runtime. Skin art is never bundled: it is
+ * CC BY-NC-SA 4.0, so dsh-email only serves it from the user's own installed
+ * dsh-deep-whale skin package (with the attribution chain shown in the
+ * widget). Without the skin, the built-in original whale-maid courier sprite
+ * for the requested mood (`deliver` | `happy` | `check`) is served.
+ */
+function findWhaleAsset(mood: WhaleMood = 'deliver'): WhaleAsset | null {
+  if (whaleCache.has(mood)) return whaleCache.get(mood) ?? null
+  const packageDir = dirname(dirname(fileURLToPath(import.meta.url)))
+  const roots = [process.cwd(), dirname(packageDir)]
+  for (const root of roots) {
+    for (const pkg of SKIN_PACKAGES) {
+      for (const base of [join(root, 'node_modules', pkg, 'assets'), join(root, pkg, 'assets')]) {
+        const file = pickFromDir(base)
+        if (file !== null) {
+          const asset: WhaleAsset = { file, contentType: contentTypeOf(file), skin: true, credit: WHALE_CREDIT }
+          whaleCache.set(mood, asset)
+          return asset
+        }
+      }
+    }
+  }
+  const assetsDir = join(packageDir, 'assets')
+  const preferred = join(assetsDir, WHALE_MOOD_FILES[mood])
+  const fallback = join(assetsDir, WHALE_MOOD_FILES.deliver)
+  const file = existsSync(preferred) ? preferred : (existsSync(fallback) ? fallback : null)
+  const asset: WhaleAsset | null = file ? { file, contentType: 'image/png', skin: false, credit: FALLBACK_CREDIT } : null
+  whaleCache.set(mood, asset)
+  return asset
+}
+
+/**
+ * The account names a settings value carries, or `undefined` when the document
+ * could not be read.
+ *
+ * Three states on purpose. An empty text really does mean "no accounts", but an
+ * unparseable one means "no idea" — and a caller that confused the two would
+ * treat every account as deleted and wipe their stored OAuth2 tokens.
+ */
+function accountNamesOf(value: EmailSettingsValue | undefined): Set<string> | undefined {
+  const text = typeof value?.accountsYaml === 'string' ? value.accountsYaml : ''
+  if (text.trim() === '') return new Set()
+  try {
+    return new Set(Object.keys(parseAccountsYaml(text).map))
+  } catch {
+    return undefined
+  }
+}
+
+/** Hostnames a browser may legitimately reach this route through. */
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+
+/**
+ * Verdict on the `Host` header: `undefined` to proceed, otherwise the reason to
+ * refuse.
+ *
+ * The localhost gate on `socket.remoteAddress` proves where the packets came
+ * from, not which name the browser believes it is talking to. A page the user
+ * visits can point a domain at 127.0.0.1 (DNS rebinding); that request looks
+ * same-origin to the browser, carries no `Origin`, and would make the snapshot
+ * readable — and the snapshot carries `accountsYaml`, plaintext 授权码 included.
+ * Requiring a localhost `Host` closes it.
+ *
+ * A request with no `Host` at all did not come from a browser (HTTP/1.0, curl,
+ * the test harness), and the remote-address gate still applies to it.
+ */
+export function hostVerdict(host: unknown): string | undefined {
+  if (typeof host !== 'string' || host.trim() === '') return undefined
+  const text = host.trim().toLowerCase()
+  // An IPv6 literal arrives bracketed — `[::1]:3080` — where splitting on the
+  // colon would leave「[」and refuse a legitimate way to reach the panel.
+  const name = text.startsWith('[') ? text.slice(0, text.indexOf(']') + 1) : text.split(':')[0]!
+  return LOCAL_HOSTNAMES.has(name) ? undefined : `host "${host}" is not a localhost name`
+}
+
+/**
+ * Verdict on a state-changing POST: `undefined` to proceed, otherwise the status
+ * and reason to refuse.
+ *
+ * Cross-origin writes are the hole the remote-address gate cannot see: a browser
+ * page may POST here as a「simple request」(text/plain, no preflight) and change
+ * settings or trigger a dial. Three independent checks close it:
+ *
+ * - `application/json` is not a simple-request content type, so a cross-origin
+ *   caller is forced into a preflight, which this route never answers with
+ *   `Access-Control-Allow-Origin`.
+ * - `Origin`, when it names an http(s) page, must be a localhost origin. Other
+ *   schemes are left to the next check: the host may load its UI through a
+ *   custom protocol, and a hostile page cannot produce one.
+ * - `Sec-Fetch-Site`, when present, must be `same-origin` (or `none`, a
+ *   user-initiated navigation with no referrer). This is what catches an opaque
+ *   `Origin: null` from a sandboxed iframe.
+ *
+ * Headers a non-browser client omits are not fabricatable by page script, so
+ * their absence is allowed rather than treated as a rejection.
+ */
+export function postVerdict(headers: Record<string, unknown>): { status: number; message: string } | undefined {
+  const contentType = String(headers['content-type'] ?? '')
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return { status: 415, message: 'dsh-email settings route accepts application/json only' }
+  }
+  const origin = headers.origin
+  if (typeof origin === 'string' && origin.trim() !== '') {
+    let url: URL | undefined
+    try {
+      url = new URL(origin)
+    } catch {
+      url = undefined
+    }
+    if (url !== undefined && (url.protocol === 'http:' || url.protocol === 'https:')
+      && !LOCAL_HOSTNAMES.has(url.hostname.toLowerCase())) {
+      return { status: 403, message: `origin "${origin}" is not allowed to write dsh-email settings` }
+    }
+  }
+  const site = headers['sec-fetch-site']
+  if (typeof site === 'string' && site !== '' && site !== 'same-origin' && site !== 'none') {
+    return { status: 403, message: `a ${site} request may not write dsh-email settings` }
+  }
+  return undefined
+}
+
+/**
+ * Browser-facing backend: snapshot the settings namespace, save it with
+ * optimistic concurrency, and test a draft account over a live IMAP login.
+ */
+/** Configuration-owned accounts must never be rewritten by the card editor's defaults. */
+function withoutMappedAccountStorage(value: EmailSettingsValue): Record<string, unknown> {
+  const section: Record<string, unknown> = { ...value }
+  for (const key of ['accounts', 'accountsYaml', 'defaultAccount', 'provider', 'user', 'password',
+    'authUser', 'authPassword', 'apiKey', 'senderName', 'clientId', 'clientSecret', 'oauthProvider',
+    'authKind', 'receiveProtocol', 'pop3', 'imap', 'smtp', 'inboxFolder']) delete section[key]
+  return section
+}
+
+export class EmailSettingsBackend {
+  constructor(private readonly ctx: any, private readonly scope: any, private readonly rowConfig: EmailConfig, private readonly apiFetch?: typeof fetch) {}
+
+  /** Wired by apply(): the email_watch core; 'web' keeps its own cursor scope. */
+  watchImpl?: (account: string, folder: string, limit: number, scope: string) => Promise<EmailWatchResult>
+
+  /** Test/embedder seam for deterministic autodiscover fixtures; never settable by HTTP callers. */
+  autodiscoverDeps?: AutodiscoverDependencies
+
+  private get namespace(): string { return this.scope.namespace ?? SETTINGS_NAMESPACE }
+
+  private get currentConfig(): EmailConfig { return this.scope.config ?? this.rowConfig }
+
+  private userSection(): Partial<EmailSettingsValue> | undefined {
+    const descriptor = (this.ctx.settings.describe?.() ?? []).find((row: any) => row.ns === this.namespace)
+    return descriptor?.user as Partial<EmailSettingsValue> | undefined
+  }
+
+  /** Effective config for the stored value (row + user-set fields only). */
+  private effectiveStored(): EmailConfig {
+    if (this.scope.config) return { ...this.currentConfig }
+    const stored = this.scope.get() as EmailSettingsValue
+    const merged = { ...this.rowConfig, ...toEmailConfig(stored, this.userSection()) }
+    // toEmailConfig drops serverPresets — it must never enter the fingerprint —
+    // but resolution needs it as a provider lookup source. The scope value
+    // already resolves row-vs-user precedence for it, so it is re-added as-is.
+    return { ...merged, ...(typeof stored?.serverPresets === 'string' ? { serverPresets: stored.serverPresets } : {}) }
+  }
+
+  private configurationManagedAccounts(): string[] {
+    const config = this.effectiveStored()
+    if (config.accountsYaml?.trim() || (this.scope.get() as EmailSettingsValue | undefined)?.accountsYaml?.trim()) return []
+    const accounts = config.accounts
+    return accounts && typeof accounts === 'object' && !Array.isArray(accounts) ? Object.keys(accounts) : []
+  }
+
+  async snapshot() {
+    const descriptor = (this.ctx.settings.describe?.() ?? []).find((row: any) => row.ns === this.namespace)
+    const value = this.scope.get() as EmailSettingsValue
+    const whale = findWhaleAsset()
+    const presets = presetsSnapshot(value.serverPresets)
+    // Cards describe the effective YAML; the browser only retains an opaque
+    // reference to that document as its serialization/save baseline.
+    const effective = this.effectiveStored()
+    const draft = readAccountsDraft(this.scope.config ? value.accountsYaml : effective.accountsYaml ?? '', presets.custom, effective.defaultAccount, tokenLookup())
+    const configurationManagedAccounts = this.configurationManagedAccounts()
+    return {
+      settings: {
+        // Native hosts may project a map into YAML for the old card editor.
+        // It is not a migration request and must not ride along with general edits.
+        value: publicSettingsValue(configurationManagedAccounts.length ? { ...value, accountsYaml: '' } : value),
+        revision: descriptor?.revision ?? 0,
+        applies: descriptor?.applies ?? 'live',
+      },
+      writable: this.ctx.settings.writable !== false,
+      configurationManagedAccounts,
+      accounts: [...(this.effectiveAccounts().keys())],
+      accountsDetail: {
+        ...(draft.defaultAccount !== undefined ? { defaultAccount: draft.defaultAccount } : {}),
+        list: draft.list,
+        ...(draft.error !== undefined ? { error: draft.error } : {}),
+      },
+      presets,
+      whale: whale === null
+        ? { url: '', skin: false, credit: '' }
+        : { url: WHALE_API_ROUTE, skin: whale.skin, credit: whale.credit },
+    }
+  }
+
+  private effectiveAccounts(): Map<string, unknown> {
+    try {
+      return resolveEmailSettings(this.effectiveStored()).accounts
+    } catch {
+      return new Map()
+    }
+  }
+
+  async save(value: EmailSettingsValue, expectedRevision: number) {
+    value = openSettingsValue(value, this.scope.config ? undefined : this.scope.get())
+    // Rules have an explicit, separate save action. A stale account autosave
+    // must never restore an older trust policy after another tab changed it.
+    value = { ...value, trustedRecipientsYaml: (this.scope.get() as EmailSettingsValue).trustedRecipientsYaml ?? '' }
+    if (this.ctx.settings.writable === false) throw new Error('settings provider is read-only')
+    // The provider dropdown offers the custom preset names, so a value naming
+    // one of them is a legal choice rather than an unknown provider.
+    validateSettingsValue(value, presetNamesIn(value?.serverPresets ?? this.scope.get()?.serverPresets))
+    const before = accountNamesOf(this.scope.get() as EmailSettingsValue)
+    if (this.scope.config) {
+      // The card editor takes ownership of legacy shorthand/maps. Clear only
+      // the superseded account storage, so removing the last card cannot
+      // resurrect a hidden old account on the next read.
+      const incomingYaml = typeof value.accountsYaml === 'string' ? value.accountsYaml.trim() : undefined
+      const protectedNames = this.configurationManagedAccounts()
+      const keepsMappedAccounts = incomingYaml === '' && protectedNames.length > 0
+      if (protectedNames.length && incomingYaml) {
+        let submitted: string[] = []
+        try { submitted = Object.keys(parseAccountsYaml(value.accountsYaml).map) } catch { /* invalid input cannot prove preservation */ }
+        if (protectedNames.some(name => !submitted.includes(name))) throw new Error('现有账号由配置文件的 accounts 管理；本次表单缺少原账号，未覆盖任何账号。 / Existing accounts are managed by the configuration accounts map; the submitted list omits existing accounts. No accounts were replaced.')
+      }
+      const section: Record<string, unknown> = Object.hasOwn(value, 'accountsYaml')
+        ? keepsMappedAccounts ? withoutMappedAccountStorage(value) : { ...value, accounts: {}, user: '', password: '', authUser: '', authPassword: '' }
+        : protectedNames.length ? withoutMappedAccountStorage(value) : { ...value }
+      if (Object.hasOwn(value, 'accountsYaml')) {
+        // The form displays the default card's resolved endpoints; those are not shared edits.
+        delete section.imap
+        delete section.smtp
+      }
+      await this.ctx.settings.update(this.namespace, section, expectedRevision)
+    }
+    else {
+      const savedLimit = this.userSection()?.maxAttachmentBytes
+      const section = value.maxAttachmentBytes === undefined && savedLimit !== undefined
+        ? { ...value, maxAttachmentBytes: savedLimit }
+        : value
+      await this.ctx.settings.replace(this.namespace, section, expectedRevision)
+    }
+    // A deleted account must not leave its refresh token behind: the store is
+    // keyed by account name, so the credential of a mailbox that is no longer
+    // configured would sit on disk, and a later account reusing that name would
+    // inherit it. Only once the write has committed — a draft, or a 409, must
+    // not cost anybody their login. And never on an unreadable document: not
+    // knowing the new account list is not the same as knowing it is empty.
+    const after = this.configurationManagedAccounts().length > 0 ? undefined : accountNamesOf(value)
+    if (before !== undefined && after !== undefined) {
+      for (const name of before) {
+        if (!after.has(name)) clearTokenFor(name)
+      }
+    }
+    return this.snapshot()
+  }
+
+  async saveRecipientRules(text: string, expectedRevision: number) {
+    if (this.ctx.settings.writable === false) throw new Error('settings provider is read-only')
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) throw new Error('请重新加载规则后保存')
+    validateSettingsValue({ trustedRecipientsYaml: text } as EmailSettingsValue)
+    if (this.scope.config) await this.ctx.settings.update(this.namespace, { trustedRecipientsYaml: text }, expectedRevision)
+    else await this.ctx.settings.replace(this.namespace, { ...this.scope.get(), trustedRecipientsYaml: text }, expectedRevision)
+    return this.snapshot()
+  }
+
+  /**
+   * Test one account (by name, defaulting to the draft's default account) over
+   * a live IMAP login. Returns the endpoint it dialled so the panel can show
+   * what was actually tried — including on failure.
+   */
+  async test(value: EmailSettingsValue, accountName?: string) {
+    value = openSettingsValue(value)
+    validateSettingsValue(value, presetNamesIn(value?.serverPresets ?? this.scope.get()?.serverPresets))
+    // null projects the complete draft: test the form as the user typed it.
+    // serverPresets rides along as the provider lookup source, exactly as it
+    // does for the stored settings (it never enters the resolved fingerprint).
+    const draft = toEmailConfig(value, null)
+    const presets = value?.serverPresets ?? this.scope.get()?.serverPresets
+    const requested = typeof accountName === 'string' && accountName.trim() !== '' ? accountName.trim() : ''
+    const settings = resolveEmailSettings({
+      ...this.currentConfig,
+      ...draft,
+      ...(typeof presets === 'string' ? { serverPresets: presets } : {}),
+    }, requested || undefined)
+    const available = [...settings.accounts.keys()]
+    const name = requested !== '' ? requested : settings.defaultAccount
+    const cfg = settings.accounts.get(name)
+    if (cfg === undefined) {
+      throw new Error(`未知账号 "${name}"，可用：${available.join('、')}`)
+    }
+    if (cfg.transport === 'agentmail') {
+      await new AgentMailClient(settings,this.apiFetch).test(name)
+      return { ok: true, account: name, apiHost: cfg.apiBase, message: 'AgentMail API 连接成功 / AgentMail API connection successful' }
+    }
+    if (cfg.transport === 'pop3') {
+      const client = new Pop3Client(settings), started = Date.now()
+      try { const result = await client.test(name); return { ok: true, account: name, protocol: 'POP3', imapHost: cfg.pop3!.host, imapPort: cfg.pop3!.port, ms: Date.now() - started, messages: result.messages, message: 'POP3 收信连接成功；发送使用单独的 SMTP 配置 / POP3 connected; sending uses separate SMTP settings' } }
+      finally { client.clear() }
+    }
+    const target = { account: name, imapHost: cfg.imap.host, imapPort: cfg.imap.port }
+    const targetDescription = '账号 "' + name + '" · IMAP ' + cfg.imap.host + ':' + cfg.imap.port
+    // An OAuth2 account has no password to check: without a token there is
+    // nothing to dial with, and a failed dial would only say so less clearly.
+    if (cfg.authKind === 'oauth2') {
+      try {
+        await getFreshAccessToken(name, cfg)
+      } catch (error) {
+        throw new Error(targetDescription + '（OAuth2）：' + redactCredentials(messageOf(error, '尚未登录：请先在设置页完成设备码登录')))
+      }
+    }
+    const pool = new EmailPool(settings)
+    try {
+      const started = Date.now()
+      await pool.withImap(name, null, async () => 'connected')
+      return { ok: true, ms: Date.now() - started, ...target }
+    } catch (error) {
+      // imapflow reports failed LOGIN as a bare "Command failed"; surface an
+      // actionable hint instead of the opaque message. The server's own text is
+      // redacted first: a refused authentication string is echoed verbatim by
+      // many servers, and for XOAUTH2 that blob carries the access token.
+      let raw = redactCredentials(messageOf(error, 'unknown error'))
+      for (const secret of [cfg.password, cfg.authPassword]) {
+        if (secret && secret.length >= 4) raw = raw.split(secret).join('[redacted]')
+      }
+      const lower = raw.toLowerCase()
+      if (lower.includes('command failed') || lower.includes('authentication') || lower.includes('login')) {
+        throw new Error(cfg.authKind === 'oauth2'
+          ? targetDescription + '（OAuth2）：邮箱登录失败：请在设置页重新完成设备码登录（' + raw + '）'
+          : targetDescription + '：邮箱登录失败：请检查邮箱地址与授权码（' + raw + '）')
+      }
+      throw new Error(targetDescription + '：' + raw)
+    } finally {
+      pool.dispose()
+    }
+  }
+
+  /**
+   * Resolve one named account of the *stored* settings — the same accounts the
+   * tools and the card list see. A login is not a draft operation: the settings
+   * page saves the card before it starts one, so the account being logged into
+   * is by definition already persisted.
+   */
+  private oauthAccount(name: unknown, action: string): { name: string; cfg: ResolvedEmailConfig } {
+    const wanted = typeof name === 'string' ? name.trim() : ''
+    if (wanted === '') throw new Error(action + ' 需要 account 参数（账号名）')
+    let settings
+    try {
+      settings = resolveEmailSettings(this.effectiveStored(),wanted)
+    } catch (error) {
+      throw new Error(messageOf(error, '邮箱账号未配置'))
+    }
+    const cfg = settings.accounts.get(wanted)
+    if (cfg === undefined) {
+      throw new Error('未知账号 "' + wanted + '"，可用：' + [...settings.accounts.keys()].join('、'))
+    }
+    if (cfg.authKind !== 'oauth2') {
+      // The card only offers the login button on an OAuth2 account; reaching
+      // here means the page is stale or the provider was just changed.
+      throw new Error('账号 "' + wanted + '" 未选择 OAuth2 登录 / Select OAuth2 authentication first')
+    }
+    return { name: wanted, cfg }
+  }
+
+  /**
+   * Start (or report) the device-code login for one OAuth2 account.
+   *
+   * An account that already holds a token answers `already` — the card shows
+   * 「已登录」and there is no second code to hand out. Otherwise the authority's
+   * device code is returned verbatim: url = verification_uri, code = user_code,
+   * and both interval and expires_in in seconds, which is the unit the page
+   * schedules its polling with.
+   */
+  async oauthLogin(name: unknown,force=false): Promise<Record<string, unknown>> {
+    try {
+      const { name: account, cfg } = this.oauthAccount(name, 'oauthLogin')
+      // Same verdict the card renders: a token belonging to a different
+      // address is not a login for this account, so it starts a fresh flow.
+      const state = oauth2StateOf(account, cfg.user, cfg.clientId ?? '',cfg.oauthProvider,cfg.clientSecret)
+      if (state.state === 'logged-in'&&!force) return { ok: true, status: 'already' }
+      if (cfg.oauthProvider === 'google') {
+        const start = await startGoogleFlow(account,cfg,()=>{try{return this.oauthAccount(account,'Google sign-in').cfg}catch{return undefined}})
+        return {ok:true,status:'pending',provider:'google',url:start.url,interval:2,expires_in:start.expiresIn}
+      }
+      const start = await startDeviceFlow(account, cfg)
+      return {
+        ok: true,
+        status: 'pending',
+        url: start.url,
+        code: start.code,
+        interval: start.interval,
+        expires_in: start.expiresIn,
+      }
+    } catch (error) {
+      return { ok: false, message: safeSettingsMessage(error, '登录失败：请稍后重试') }
+    }
+  }
+
+  /**
+   * One poll of an in-flight device-code login.
+   *
+   * `authorization_pending` is the ordinary answer for as long as the user has
+   * not finished in the browser, so it is reported as a state rather than an
+   * error: only a refused or expired flow comes back as ok:false.
+   */
+  async oauthPoll(name: unknown): Promise<Record<string, unknown>> {
+    try {
+      const { name: account,cfg } = this.oauthAccount(name, 'oauthPoll')
+      const result = cfg.oauthProvider === 'google' ? pollGoogleFlow(account,cfg) : await pollDeviceFlow(account, cfg)
+      if (result.status === 'pending') return { ok: true, status: 'pending' }
+      return { ok: true, status: 'ok', user: result.user }
+    } catch (error) {
+      // Every failure of a poll is a login failure the user has to see, so it
+      // leaves as the flat { ok:false, message } the page renders.
+      return { ok: false, message: safeSettingsMessage(error, '登录失败：请稍后重试') }
+    }
+  }
+
+  responseJson(res: any, status: number, body: unknown) {
+    const bytes = Buffer.from(JSON.stringify(body))
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Content-Length', String(bytes.length))
+    res.setHeader('Cache-Control', 'no-store')
+    res.writeHead(status)
+    res.end(bytes)
+  }
+
+  /** Only registered authenticated connection routes may use this transport. */
+  async fetch(request: Request, asset = false): Promise<Response> {
+    const verdict = asset ? request.method !== 'GET' ? { status: 405, message: 'Use GET' } : undefined : carrierVerdict(request)
+    if (verdict) return new Response(JSON.stringify({ ok: false, error: { code: 'forbidden', message: verdict.message } }), { status: verdict.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
+    request.signal.throwIfAborted()
+    const req: any = request.body ? Readable.fromWeb(request.body as any) : Readable.from([])
+    req.method = request.method
+    req.url = request.url
+    req.headers = Object.fromEntries(request.headers)
+    const headers = new Headers()
+    let status = 200, bytes: Buffer = Buffer.alloc(0)
+    const res = { setHeader: (name: string, value: string) => headers.set(name, value), writeHead: (value: number) => { status = value }, end: (value: Buffer) => { bytes = Buffer.from(value) } }
+    if (asset) this.handleAsset(req, res, AUTHENTICATED_CARRIER)
+    else await this.handle(req, res, AUTHENTICATED_CARRIER, request.signal)
+    headers.delete('Content-Length')
+    return new Response(bytes as any, { status, headers })
+  }
+
+  /**
+   * Discover mail endpoints for an email address or domain without touching
+   * any credentials, passwords, or OAuth tokens. Only the extracted domain
+   * ever enters DNS or public HTTPS lookups.
+   */
+  async autodiscover(
+    input: unknown,
+    allowOnlineLookup = true,
+    signal?: AbortSignal,
+  ): Promise<{ found: true; result: AutodiscoverResult } | { found: false; domain: string }> {
+    if (typeof input !== 'string' || input.trim() === '') {
+      throw new Error('请先填写邮箱地址再进行自动识别 / Enter an email address before auto-detecting')
+    }
+    const domain = extractDiscoveryDomain(input)
+    const result = await autodiscoverEmailServer(domain, {
+      allowOnlineLookup,
+      signal,
+      dependencies: this.autodiscoverDeps,
+    })
+    return result ? { found: true, result } : { found: false, domain }
+  }
+
+  async handle(req: any, res: any, transport?: symbol, signal?: AbortSignal) {
+    // Loopback addresses and request headers cannot replace the host's
+    // connection authentication, including for opaque credential references.
+    if (transport !== AUTHENTICATED_CARRIER) {
+      this.responseJson(res, 401, { ok: false, error: { code: 'unauthorized', message: 'Use the authenticated connection route' } })
+      return
+    }
+    if (req.method === 'GET') {
+      try {
+        this.responseJson(res, 200, { ok: true, value: await this.snapshot() })
+      } catch (error) {
+        this.responseJson(res, 503, { ok: false, error: { code: 'unavailable', message: '邮件设置暂不可用，请重新加载。 / Email settings are unavailable; reload settings.' } })
+      }
+      return
+    }
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'GET, POST')
+      this.responseJson(res, 405, { ok: false, error: { code: 'method-not-allowed', message: 'Use GET or POST' } })
+      return
+    }
+    let body: any
+    try {
+      const chunks: Buffer[] = []
+      for await (const chunk of req) {
+        const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+        // Sealed YAML is base64-encoded; allow that overhead without admitting
+        // a larger decoded document than the existing settings-size limit.
+        if (chunks.reduce((n, c) => n + c.length, 0) + part.length > 384 * 1024) throw new RangeError('request body too large')
+        chunks.push(part)
+      }
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    } catch (error) {
+      this.responseJson(res, 400, { ok: false, error: { code: 'invalid-request', message: error instanceof RangeError ? 'request body too large' : 'Invalid JSON request' } })
+      return
+    }
+    try {
+      // Keep the original decoded body limit. The wire envelope has extra room
+      // solely for authenticated encryption and base64 encoding.
+      const decoded = { ...body }
+      if (body?.value && typeof body.value === 'object') decoded.value = openSettingsValue(body.value)
+      if (typeof body?.accountsYaml === 'string') decoded.accountsYaml = openSettingsText('accountsYaml', body.accountsYaml)
+      if (Buffer.byteLength(JSON.stringify(decoded), 'utf8') > 256 * 1024) throw new RangeError('request body too large')
+      if (body?.action === 'oauthCancel') {
+        if(typeof body.account!=='string'||!body.account.trim())throw new Error('Account required')
+        cancelOAuthFlow(body.account);this.responseJson(res,200,{ok:true})
+      } else if (body?.action === 'oauthLogin' || body?.action === 'oauthPoll') {
+        // The two login actions answer with the flat object itself, not the
+        // { ok, value } envelope the other actions use: their whole meaning is
+        // { ok, status }, and a failure is a flat { ok:false, message } rather
+        // than the error envelope. The page reads them straight off the body.
+        const answer = body.action === 'oauthLogin'
+          ? await this.oauthLogin(body.account,body.force===true)
+          : await this.oauthPoll(body.account)
+        this.responseJson(res, 200, answer)
+      } else if (body?.action === 'save') {
+        if (!Number.isSafeInteger(body.expectedRevision)) throw new Error('expectedRevision must be a non-negative integer')
+        this.responseJson(res, 200, { ok: true, value: await this.save(body.value, body.expectedRevision) })
+      } else if (body?.action === 'test') {
+        this.responseJson(res, 200, { ok: true, value: await this.test(body.value, body.account) })
+      } else if (body?.action === 'autodiscover') {
+        const rawTarget = typeof body.domain === 'string' && body.domain.trim() !== ''
+          ? body.domain
+          : (typeof body.email === 'string' ? body.email : '')
+        const allowOnlineLookup = body.allowOnlineLookup !== false
+        this.responseJson(res, 200, { ok: true, value: await this.autodiscover(rawTarget, allowOnlineLookup, signal) })
+      } else if (body?.action === 'watch') {
+        if (typeof this.watchImpl !== 'function') throw new Error('email_watch 未就绪')
+        const account = typeof body.account === 'string' ? body.account : ''
+        const folder = typeof body.folder === 'string' ? body.folder : ''
+        const limit = Number.isSafeInteger(body.limit) ? (body.limit as number) : 5
+        this.responseJson(res, 200, { ok: true, value: await this.watchImpl(account, folder, limit, 'web') })
+      } else if (body?.action === 'parseAccounts') {
+        // Pure and always 200: the editor calls this on every keystroke, so a
+        // half-typed document is the normal case, not an HTTP failure.
+        const text = typeof body.value?.accountsYaml === 'string' ? openSettingsText('accountsYaml', body.value.accountsYaml) : ''
+        const presets = typeof body.serverPresets === 'string'
+          ? customPresetsOf(body.serverPresets).custom
+          : customPresetsOf((this.scope.get() as EmailSettingsValue).serverPresets).custom
+        const draft = readAccountsDraft(text, presets, this.currentConfig.defaultAccount, tokenLookup())
+        this.responseJson(res, 200, {
+          ok: true,
+          value: {
+            ok: draft.error === undefined,
+            ...(draft.error !== undefined ? { error: draft.error } : {}),
+            ...(draft.defaultAccount !== undefined ? { defaultAccount: draft.defaultAccount } : {}),
+            list: draft.list,
+          },
+        })
+      } else if (body?.action === 'serializeAccounts') {
+        if (!Array.isArray(body.accounts)) throw new Error('accounts 必须是数组')
+        const cards: AccountCardInput[] = []
+        for (const entry of body.accounts) {
+          if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('accounts 的每一项都必须是对象')
+          const name = typeof entry.name === 'string' ? entry.name.trim() : ''
+          if (name === '') throw new Error('accounts 的每一项都需要非空的 name')
+          if (name === 'defaultAccount') throw new Error('账号名不能是 defaultAccount（该键保留给默认账号）')
+          cards.push({ ...entry, name })
+        }
+        const source = typeof body.accountsYaml === 'string' ? openSettingsText('accountsYaml', body.accountsYaml) : ''
+        const chosen = typeof body.defaultAccount === 'string' ? body.defaultAccount.trim() : ''
+        // The body may carry the preset table the page is editing: a custom
+        // preset name is only persistable when the table in effect defines it.
+        // An older front end sends none, which reproduces "built-ins only".
+        const bodyPresets = typeof body.serverPresets === 'string'
+          ? customPresetsOf(body.serverPresets).custom
+          : customPresetsOf((this.scope.get() as EmailSettingsValue).serverPresets).custom
+        const written = serializeAccountsDraft(source, cards, chosen, new Set(Object.keys(bodyPresets)))
+        this.responseJson(res, 200, {
+          ok: true,
+          value: {
+            accountsYaml: sealSettingsText('accountsYaml', written.accountsYaml),
+            ...(written.commentsDropped === true ? { commentsDropped: true } : {}),
+            // A card that says nothing about its password keeps the stored one;
+            // this flag is the honest signal that it could not be kept because
+            // the source document itself was unreadable.
+            ...(written.passwordsDropped === true ? { passwordsDropped: true } : {}),
+          },
+        })
+      } else {
+        this.responseJson(res, 400, { ok: false, error: { code: 'invalid-request', message: 'unsupported action' } })
+      }
+    } catch (error) {
+      const conflict = (error as any)?.code === 'SETTINGS_CONFLICT'
+      const reload = (error as any)?.code === 'SETTINGS_RELOAD_REQUIRED'
+      this.responseJson(res, conflict || reload ? 409 : 400, {
+        ok: false,
+        error: { code: reload ? 'settings-reload-required' : conflict ? 'settings-conflict' : 'rejected', message: safeSettingsMessage(error, 'unknown error') },
+      })
+    }
+  }
+  /** GET-only authenticated route serving the whale-girl courier image. */
+  handleAsset(req: any, res: any, transport?: symbol) {
+    if (transport !== AUTHENTICATED_CARRIER) {
+      this.responseJson(res, 401, { ok: false, error: { code: 'unauthorized', message: 'Use the authenticated connection route' } })
+      return
+    }
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET')
+      this.responseJson(res, 405, { ok: false, error: { code: 'method-not-allowed', message: 'Use GET' } })
+      return
+    }
+    const asset = findWhaleAsset(parseWhaleMood(req.url))
+    if (asset === null) {
+      this.responseJson(res, 404, { ok: false, error: { code: 'not-found', message: 'no whale asset available' } })
+      return
+    }
+    try {
+      const bytes = readFileSync(asset.file)
+      res.setHeader('Content-Type', asset.contentType)
+      res.setHeader('Content-Length', String(bytes.length))
+      res.setHeader('Cache-Control', 'no-store')
+      // No credit header: HTTP header values must be latin-1, and the widget
+      // already shows the credit from the snapshot JSON.
+      res.writeHead(200)
+      res.end(bytes)
+    } catch (error) {
+      this.responseJson(res, 503, { ok: false, error: { code: 'unavailable', message: messageOf(error, 'unknown error') } })
+    }
+  }
+}
+
+/** Mount routes only on the host's authenticated connection service. */
+export function installEmailSettingsWeb(ctx: any, backend: EmailSettingsBackend): void {
+  ctx.inject?.(['connection'], (host: any) => {
+    host.connection?.fetch?.register?.({ path: SETTINGS_API_ROUTE, methods: ['GET', 'POST'], requestBody: 'buffered', fetch: (request: Request) => backend.fetch(request) })
+    host.connection?.fetch?.register?.({ path: WHALE_API_ROUTE, methods: ['GET'], requestBody: 'buffered', fetch: (request: Request) => backend.fetch(request, true) })
+  })
+}

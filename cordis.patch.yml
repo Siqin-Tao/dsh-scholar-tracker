@@ -1,0 +1,25 @@
+# dsh-scholar-tracker: Google Scholar 文献追踪 for DeepSeek Harness.
+#
+# 安装后即可在「设置 → 邮箱授权」连接 Gmail / IMAP，在「设置 → 文献追踪」
+# 开启监听。默认已启用科研工作台，无需额外配置。
+#
+# 多账号或 headless 场景可在 profile 的 cordis.patch.yml 中覆盖本行：
+#
+#   - id: tool-scholar-tracker
+#     config:
+#       provider: gmail
+#       user: you@example.com
+#       password: 你的授权码          # 或改用环境变量 DSH_EMAIL_PASSWORD
+#       scholar:
+#         enabled: true
+#         workbench: true
+#
+# 注意：本插件与 dsh-email 共用 email_* 工具名与 dsh-email 设置命名空间，
+# 请勿同时启用两者。
+- insert:
+    - id: tool-scholar-tracker
+      name: dsh-scholar-tracker
+      config:
+        scholar:
+          enabled: true
+          workbench: true

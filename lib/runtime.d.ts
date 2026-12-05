@@ -1,0 +1,45 @@
+/** Live settings, account-pool ownership, and independent tool/web watch cursors. */
+import { type EmailConfig, type ResolvedEmailSettings } from './config.js';
+import { EmailService } from './mail-service.js';
+import { type EmailSettingsValue } from './settings.js';
+import type { EmailWatchResult } from './types.js';
+export type EmailClient = Pick<EmailService, 'list' | 'read' | 'mark' | 'search' | 'send' | 'sendPrepared' | 'reply' | 'prepareReply' | 'replyOptions' | 'folders' | 'downloadAttachment' | 'readInlineAttachment' | 'unseenUids' | 'fetchByUids' | 'startIdleSweep' | 'dispose' | 'watchApi' | 'previewTrash' | 'moveMessages' | 'createFolder' | 'deleteFolder' | 'renameFolder' | 'purgeFolder' | 'previewFolderMutation'>;
+export interface EmailSettingsScope {
+    get(): unknown;
+    namespace?: string;
+    config?: EmailConfig;
+}
+export interface EmailRuntimeContext {
+    settings: {
+        register?(namespace: string, schema: unknown, options: {
+            base: Partial<EmailSettingsValue>;
+            applies: 'live';
+            validate(value: unknown): void;
+        }): EmailSettingsScope;
+        describe?(): Array<{
+            ns: string;
+            user?: Partial<EmailSettingsValue>;
+        }>;
+    };
+    fiber?: {
+        entry?: {
+            options: {
+                id: string;
+            };
+        };
+    };
+    effect(effect: () => () => void): unknown;
+    logger?: {
+        warn?(message: string): void;
+    };
+}
+export interface EmailRuntime {
+    readonly settingsScope: EmailSettingsScope;
+    getSettingsValue(): EmailSettingsValue;
+    getEffectiveSettings(): ResolvedEmailSettings;
+    getPool(): EmailClient;
+    watch(account: string, folder: string, limit: number, scope: string, signal?: AbortSignal): Promise<EmailWatchResult>;
+    dispose(): void;
+}
+/** Register live settings and own exactly one pool for their effective value. */
+export declare function createEmailRuntime(ctx: EmailRuntimeContext, config: EmailConfig, createPool?: (settings: ResolvedEmailSettings) => EmailClient): EmailRuntime;

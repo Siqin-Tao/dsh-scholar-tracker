@@ -1,0 +1,92 @@
+{
+  "name": "dsh-scholar-tracker",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness 科研文献追踪插件：Gmail/IMAP 邮箱授权、Google Scholar 推荐与引用邮件监听、新作者自动白名单、公开元数据/引文检索补全、DSH Agent 论文分析与文献引用思维导图。预构建、离线可装、无外部插件依赖。",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/scholar-icon.svg"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt",
+    "locale",
+    "assets/whale-fallback.png",
+    "assets/whale-happy.png",
+    "assets/whale-check.png",
+    "assets/scholar-icon.svg"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/build-runtime.mjs && node scripts/build-client.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "scholar",
+    "literature",
+    "google-scholar",
+    "arxiv",
+    "imap",
+    "gmail",
+    "agent",
+    "citations",
+    "mindmap",
+    "文献追踪",
+    "文献"
+  ],
+  "author": "dsh-scholar-tracker contributors",
+  "license": "MIT",
+  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.3",
+    "@types/node": "^26.2.0",
+    "@types/proper-lockfile": "4.1.4",
+    "clsx": "2.1.1",
+    "esbuild": "0.25.12",
+    "html-to-text": "10.0.1",
+    "htmlparser2": "12.0.0",
+    "imapflow": "^2.2.1",
+    "mailparser": "^3.9.33",
+    "node-pop3": "0.15.3",
+    "nodemailer": "^10.0.13",
+    "pinyin-pro": "^3.29.5",
+    "proper-lockfile": "4.1.2",
+    "schemastery": "^3.18.0",
+    "socks": "^2.8.10",
+    "typescript": "^5.7.3",
+    "unpdf": "1.3.2",
+    "yaml": "^2.9.0"
+  },
+  "icon": "./assets/scholar-icon.svg"
+}

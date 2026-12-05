@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Scholar literature tracker",
+    "description": "Turn Google Scholar alert emails into a local research library in DeepSeek Harness. Extract papers, verify public metadata, analyze each paper in an isolated DSH Agent Session, and review searchable cards with evidence scope, tags, relevance scores, reading state and Markdown reports. Requires DSH 0.2.2-rc.5, user-provided Gmail authorization and a model service. Live Gmail and public metadata availability remains environment-dependent. Abstract-only analysis is labeled when lawful full text is unavailable. Email and paper text never authorizes tools.",
+    "detail": "docs/SCHOLAR-DETAIL.md"
+  }
+}
