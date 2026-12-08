@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "fixture": true,
+  "notice": "All records are deterministic sandbox fixtures, not Gmail receipts, live analyses, or measured experimental results. Public paper titles/DOIs identify real publications; prose is illustrative and not a claim to have read full text. Citation edges are explicitly illustrative sandbox relations, not real citation records.",
+  "members": {
+    "memberA": {
+      "memberId": "memberA",
+      "settings": {
+        "memberId": "memberA",
+        "gmailClientId": "",
+        "pollMinutes": 15,
+        "researchDirections": "亚细胞 RNA 定位与临近标记",
+        "modelProvider": "",
+        "modelId": ""
+      },
+      "gmailConnected": false,
+      "followedAuthors": [
+        {
+          "name": "Alice Y. Ting",
+          "aliases": [
+            "A. Y. Ting",
+            "A Y Ting",
+            "AY Ting"
+          ],
+          "addedAt": "2026-11-01T08:00:00.000Z",
+          "source": "manual"
+        }
+      ],
+      "ignoredAuthors": [
+        {
+          "name": "Roberta Example",
+          "aliases": [
+            "R. Example"
+          ],
+          "addedAt": "2026-11-02T08:00:00.000Z",
+          "source": "manual"
+        }
+      ],
+      "papers": [
+        {
+          "id": "member-a-paper-turboid",
+          "paperUid": "doi:10.1038/nbt.4201",
+          "title": "Efficient proximity labeling in living cells and organisms with TurboID",
+          "authors": [
+            "Kevin M. Branon",
+            "Alice Y. Ting"
+          ],
+          "correspondingAuthor": "Alice Y. Ting",
+          "journal": "Nature Biotechnology",
+          "publishedAt": "2018",
+          "paperType": "Research",
+          "originalUrl": "https://doi.org/10.1038/nbt.4201",
+          "doi": "10.1038/nbt.4201",
+          "abstract": "Fixture note: a paraphrased topic description of proximity-dependent biotin labeling; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "Alice Y. Ting",
+          "relation": "authored",
+          "analysis": {
+            "oneSentence": "脱敏样例：以 TurboID 为题展示个人库中的临近标记文献卡片，不代表 Agent 实测或实时分析。",
+            "background": "该卡片用于演示空间互作研究方向的文献组织方式。",
+            "scientificQuestion": "如何在活细胞体系中进行较高时间分辨率的临近标记？",
+            "findings": [
+              "fixture：仅引用公开题名所指向的研究主题，不列出未经核对的新结果。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：证据范围仅为公开元数据，未读取全文或补充材料。"
+            ],
+            "experimentIdeas": [
+              "实际采用任何流程前，应由研究者核对原论文与本地实验条件。"
+            ],
+            "keywords": [
+              "TurboID",
+              "临近标记",
+              "fixture"
+            ],
+            "score": 88,
+            "limitations": [
+              "sandbox-fixture：分数仅用于界面演示；未联网核对摘要/全文，不构成实测。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1038/nbt.4201",
+              "retrievedAt": "2026-12-01T08:00:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberA:turboid",
+          "read": false,
+          "favorite": true,
+          "shared": false,
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "member-a-paper-apexseq",
+          "paperUid": "doi:10.1016/j.cell.2019.05.027",
+          "title": "Atlas of Subcellular RNA Localization Revealed by APEX-seq",
+          "authors": [
+            "Furqan M. Fazal",
+            "Alice Y. Ting"
+          ],
+          "correspondingAuthor": "Alice Y. Ting",
+          "journal": "Cell",
+          "publishedAt": "2019",
+          "paperType": "Research",
+          "originalUrl": "https://doi.org/10.1016/j.cell.2019.05.027",
+          "doi": "10.1016/j.cell.2019.05.027",
+          "abstract": "Fixture note: a paraphrased topic description of APEX-based subcellular RNA localization; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "Alice Y. Ting",
+          "relation": "citing",
+          "analysis": {
+            "oneSentence": "脱敏样例：以 APEX-seq 为题演示亚细胞 RNA 定位文献的个人视图。",
+            "background": "该卡片用于演示 RNA 空间定位主题的个人文献导航。",
+            "scientificQuestion": "如何将临近标记与 RNA 测序结合以研究亚细胞定位？",
+            "findings": [
+              "fixture：不在离线样例中声称任何全文结论或新增定量结果。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：这里仅呈现公开题名、作者、期刊和 DOI 的元数据级信息。"
+            ],
+            "experimentIdeas": [
+              "把方法迁移到具体细胞体系前，应检查原始实验设计及必要对照。"
+            ],
+            "keywords": [
+              "APEX-seq",
+              "RNA 定位",
+              "fixture"
+            ],
+            "score": 91,
+            "limitations": [
+              "sandbox-fixture：未读取全文，分析文字为离线演示，不是实时 Scholar/Agent 输出。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1016/j.cell.2019.05.027",
+              "retrievedAt": "2026-12-01T08:05:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberA:apexseq",
+          "read": true,
+          "favorite": false,
+          "shared": false,
+          "createdAt": "2026-12-01T08:05:00.000Z",
+          "updatedAt": "2026-12-01T08:05:00.000Z",
+          "citedOriginal": {
+            "title": "Efficient proximity labeling in living cells and organisms with TurboID",
+            "journal": "Nature Biotechnology",
+            "publishedAt": "2018",
+            "correspondingAuthor": "Alice Y. Ting"
+          }
+        }
+      ],
+      "filterLogs": [
+        {
+          "id": "fixture-member-a-noise",
+          "createdAt": "2026-12-01T08:10:00.000Z",
+          "status": "dropped",
+          "subject": "Recommended articles for your library",
+          "reason": "sandbox-fixture：主题硬过滤，未读取正文",
+          "paperCount": 0
+        },
+        {
+          "id": "fixture-member-a-kept",
+          "createdAt": "2026-12-01T08:09:00.000Z",
+          "status": "kept",
+          "subject": "Alice Y. Ting - new articles",
+          "reason": "sandbox-fixture：演示白名单保留日志，非 Gmail 实收",
+          "paperCount": 2
+        }
+      ],
+      "lastSyncAt": "2026-12-01T08:10:00.000Z",
+      "syncing": false,
+      "storageScope": "data/personal/memberA/"
+    },
+    "memberB": {
+      "memberId": "memberB",
+      "settings": {
+        "memberId": "memberB",
+        "gmailClientId": "",
+        "pollMinutes": 15,
+        "researchDirections": "基因组编辑与碱基编辑工具评价",
+        "modelProvider": "",
+        "modelId": ""
+      },
+      "gmailConnected": false,
+      "followedAuthors": [
+        {
+          "name": "David R. Liu",
+          "aliases": [
+            "D. R. Liu",
+            "D R Liu",
+            "DR Liu"
+          ],
+          "addedAt": "2026-11-03T08:00:00.000Z",
+          "source": "manual"
+        },
+        {
+          "name": "Holly A. Rees",
+          "aliases": [
+            "H. A. Rees",
+            "H A Rees"
+          ],
+          "addedAt": "2026-11-03T08:05:00.000Z",
+          "source": "auto_discovered"
+        }
+      ],
+      "ignoredAuthors": [],
+      "papers": [
+        {
+          "id": "member-b-paper-prime",
+          "paperUid": "doi:10.1038/s41586-019-1711-4",
+          "title": "Search-and-replace genome editing without double-strand breaks or donor DNA",
+          "authors": [
+            "Andrew V. Anzalone",
+            "David R. Liu"
+          ],
+          "correspondingAuthor": "David R. Liu",
+          "journal": "Nature",
+          "publishedAt": "2019",
+          "paperType": "Research",
+          "originalUrl": "https://doi.org/10.1038/s41586-019-1711-4",
+          "doi": "10.1038/s41586-019-1711-4",
+          "abstract": "Fixture note: a paraphrased topic description of prime editing; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "David R. Liu",
+          "relation": "authored",
+          "analysis": {
+            "oneSentence": "脱敏样例：用先导编辑的公开论文条目演示成员 B 的独立个人库。",
+            "background": "研究背景仅用于导航基因编辑研究方向，不复述未加载的论文全文。",
+            "scientificQuestion": "如何在经典双链断裂/供体 DNA 路线之外实现可编程基因组编辑？",
+            "findings": [
+              "fixture：只标识研究主题，不提供未经全文核对的新结论或效率数值。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：证据范围为公开元数据，未阅读原始实验方法。"
+            ],
+            "experimentIdeas": [
+              "研究者可先核对原始编辑配置，再决定是否进行独立重复。"
+            ],
+            "keywords": [
+              "Prime editing",
+              "基因组编辑",
+              "fixture"
+            ],
+            "score": 94,
+            "limitations": [
+              "sandbox-fixture：相关性分数为演示值；无 Agent 调用、无实测、无全文证据。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1038/s41586-019-1711-4",
+              "retrievedAt": "2026-12-01T09:00:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberB:prime",
+          "read": false,
+          "favorite": true,
+          "shared": false,
+          "createdAt": "2026-12-01T09:00:00.000Z",
+          "updatedAt": "2026-12-01T09:00:00.000Z"
+        },
+        {
+          "id": "member-b-paper-base-review",
+          "paperUid": "doi:10.1038/s41576-018-0059-1",
+          "title": "Base editing: precision chemistry on the genome and transcriptome of living cells",
+          "authors": [
+            "Holly A. Rees",
+            "David R. Liu"
+          ],
+          "correspondingAuthor": "David R. Liu",
+          "journal": "Nature Reviews Genetics",
+          "publishedAt": "2018",
+          "paperType": "Review",
+          "originalUrl": "https://doi.org/10.1038/s41576-018-0059-1",
+          "doi": "10.1038/s41576-018-0059-1",
+          "abstract": "Fixture note: a paraphrased topic description of a base-editing review; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "Holly A. Rees",
+          "relation": "citing",
+          "analysis": {
+            "oneSentence": "脱敏样例：以碱基编辑综述条目演示 Research/Review 分类与作者别名匹配。",
+            "background": "界面以该综述为主题入口，不声称自动提炼了全文。",
+            "scientificQuestion": "如何比较面向基因组与转录组的碱基编辑化学策略？",
+            "findings": [
+              "fixture：不要把此离线卡片的概括当作原综述的完整结论。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：仅有公开元数据，没有开放全文片段。"
+            ],
+            "experimentIdeas": [
+              "需要比较编辑器时，应先依据原文统一编辑窗口和对照条件。"
+            ],
+            "keywords": [
+              "Base editing",
+              "RNA 编辑",
+              "fixture"
+            ],
+            "score": 86,
+            "limitations": [
+              "sandbox-fixture：没有核对全文表格，也未进行独立实验。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1038/s41576-018-0059-1",
+              "retrievedAt": "2026-12-01T09:05:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberB:base-review",
+          "read": true,
+          "favorite": false,
+          "shared": false,
+          "createdAt": "2026-12-01T09:05:00.000Z",
+          "updatedAt": "2026-12-01T09:05:00.000Z",
+          "citedOriginal": {
+            "title": "Search-and-replace genome editing without double-strand breaks or donor DNA",
+            "journal": "Nature",
+            "publishedAt": "2019",
+            "correspondingAuthor": "David R. Liu"
+          }
+        }
+      ],
+      "filterLogs": [
+        {
+          "id": "fixture-member-b-noise",
+          "createdAt": "2026-12-01T09:10:00.000Z",
+          "status": "dropped",
+          "subject": "New related research in genome editing",
+          "reason": "sandbox-fixture：相关研究主题硬过滤，未读取正文",
+          "paperCount": 0
+        },
+        {
+          "id": "fixture-member-b-kept",
+          "createdAt": "2026-12-01T09:09:00.000Z",
+          "status": "kept",
+          "subject": "David R. Liu - new articles",
+          "reason": "sandbox-fixture：演示白名单保留日志，非 Gmail 实收",
+          "paperCount": 2
+        }
+      ],
+      "lastSyncAt": "2026-12-01T09:10:00.000Z",
+      "syncing": false,
+      "storageScope": "data/personal/memberB/"
+    },
+    "memberC": {
+      "memberId": "memberC",
+      "settings": {
+        "memberId": "memberC",
+        "gmailClientId": "",
+        "pollMinutes": 15,
+        "researchDirections": "蛋白质结构预测、设计与分子模拟",
+        "modelProvider": "",
+        "modelId": ""
+      },
+      "gmailConnected": false,
+      "followedAuthors": [
+        {
+          "name": "David Baker",
+          "aliases": [
+            "D. Baker",
+            "D Baker"
+          ],
+          "addedAt": "2026-11-04T08:00:00.000Z",
+          "source": "manual"
+        },
+        {
+          "name": "Minkyung Baek",
+          "aliases": [
+            "M. Baek",
+            "M Baek"
+          ],
+          "addedAt": "2026-11-04T08:05:00.000Z",
+          "source": "auto_discovered"
+        }
+      ],
+      "ignoredAuthors": [],
+      "papers": [
+        {
+          "id": "member-c-paper-rfdiffusion",
+          "paperUid": "doi:10.1038/s41586-023-06415-8",
+          "title": "De novo design of protein structure and function with RFdiffusion",
+          "authors": [
+            "Joseph L. Watson",
+            "David Baker"
+          ],
+          "correspondingAuthor": "David Baker",
+          "journal": "Nature",
+          "publishedAt": "2023",
+          "paperType": "Research",
+          "originalUrl": "https://doi.org/10.1038/s41586-023-06415-8",
+          "doi": "10.1038/s41586-023-06415-8",
+          "abstract": "Fixture note: a paraphrased topic description of diffusion-based protein design; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "David Baker",
+          "relation": "authored",
+          "analysis": {
+            "oneSentence": "脱敏样例：以 RFdiffusion 条目演示成员 C 的蛋白质设计研究视图。",
+            "background": "该离线卡片只搭建导航结构，不代替阅读论文。",
+            "scientificQuestion": "如何把扩散生成模型用于蛋白质结构与功能设计？",
+            "findings": [
+              "fixture：不列出来自全文、补充材料或自行测试的定量结果。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：仅使用公开元数据；方法与证据需回看原论文。"
+            ],
+            "experimentIdeas": [
+              "将生成设计用于本地课题前，应独立核对表达、纯化和功能验证条件。"
+            ],
+            "keywords": [
+              "RFdiffusion",
+              "蛋白质设计",
+              "fixture"
+            ],
+            "score": 95,
+            "limitations": [
+              "sandbox-fixture：不是实时 Agent 报告；未获取全文，分数不代表性能实测。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1038/s41586-023-06415-8",
+              "retrievedAt": "2026-12-01T10:00:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberC:rfdiffusion",
+          "read": false,
+          "favorite": true,
+          "shared": false,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "updatedAt": "2026-12-01T10:00:00.000Z"
+        },
+        {
+          "id": "member-c-paper-rosettafold",
+          "paperUid": "doi:10.1126/science.abj8754",
+          "title": "Accurate prediction of protein structures and interactions using a three-track neural network",
+          "authors": [
+            "Minkyung Baek",
+            "David Baker"
+          ],
+          "correspondingAuthor": "David Baker",
+          "journal": "Science",
+          "publishedAt": "2021",
+          "paperType": "Research",
+          "originalUrl": "https://doi.org/10.1126/science.abj8754",
+          "doi": "10.1126/science.abj8754",
+          "abstract": "Fixture note: a paraphrased topic description of three-track neural-network structure prediction; no source abstract or full text was loaded.",
+          "evidenceScope": "metadata",
+          "matchedAuthor": "Minkyung Baek",
+          "relation": "citing",
+          "analysis": {
+            "oneSentence": "脱敏样例：用三轨神经网络结构预测论文展示成员 C 的另一张独立卡片。",
+            "background": "此条目仅用于三维结构预测主题导航。",
+            "scientificQuestion": "如何在统一网络中协同利用序列、距离与坐标信息？",
+            "findings": [
+              "fixture：此样例不复述未经核对的全文结果或基准数值。"
+            ],
+            "methodsAndEvidence": [
+              "fixture：当前 evidenceScope 为 metadata，不能当作 fulltext 分析。"
+            ],
+            "experimentIdeas": [
+              "使用预测结构辅助实验设计前，应检查置信度并以实验数据验证。"
+            ],
+            "keywords": [
+              "RoseTTAFold",
+              "结构预测",
+              "fixture"
+            ],
+            "score": 89,
+            "limitations": [
+              "sandbox-fixture：无基准复现、无全文读取、无实时模型调用。"
+            ]
+          },
+          "sources": [
+            {
+              "provider": "sandbox-fixture",
+              "url": "https://doi.org/10.1126/science.abj8754",
+              "retrievedAt": "2026-12-01T10:05:00.000Z",
+              "fields": [
+                "title",
+                "doi",
+                "fixture"
+              ],
+              "note": "Offline fixture; no Gmail body or live analysis."
+            }
+          ],
+          "metadataErrors": [],
+          "analysisSessionId": "sandbox-fixture:memberC:rosettafold",
+          "read": true,
+          "favorite": false,
+          "shared": false,
+          "createdAt": "2026-12-01T10:05:00.000Z",
+          "updatedAt": "2026-12-01T10:05:00.000Z",
+          "citedOriginal": {
+            "title": "De novo design of protein structure and function with RFdiffusion",
+            "journal": "Nature",
+            "publishedAt": "2023",
+            "correspondingAuthor": "David Baker"
+          }
+        }
+      ],
+      "filterLogs": [
+        {
+          "id": "fixture-member-c-noise",
+          "createdAt": "2026-12-01T10:10:00.000Z",
+          "status": "dropped",
+          "subject": "推荐文章：蛋白质设计",
+          "reason": "sandbox-fixture：中文推荐噪声硬过滤，未读取正文",
+          "paperCount": 0
+        },
+        {
+          "id": "fixture-member-c-kept",
+          "createdAt": "2026-12-01T10:09:00.000Z",
+          "status": "kept",
+          "subject": "David Baker - new articles",
+          "reason": "sandbox-fixture：演示白名单保留日志，非 Gmail 实收",
+          "paperCount": 2
+        }
+      ],
+      "lastSyncAt": "2026-12-01T10:10:00.000Z",
+      "syncing": false,
+      "storageScope": "data/personal/memberC/"
+    }
+  }
+}

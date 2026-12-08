@@ -32,6 +32,8 @@ release/
 *.tgz
 .test-output/
 results/
+!submission/results/
+!submission/results/**
 
 # Python leftovers
 __pycache__/

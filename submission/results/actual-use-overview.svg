@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title">
+<title id="title">Real Scholar batch overview</title>
+<rect width="960" height="560" fill="#F8FAFC"/>
+<rect x="24" y="24" width="912" height="512" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="56" y="78" font-family="Segoe UI, PingFang SC, sans-serif" font-size="24" font-weight="700" fill="#0F172A">真实 Scholar 批次 · 脱敏使用概览</text>
+<text x="56" y="106" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#64748B">dsh-lab-scholar-collab + dsh-email · single-user evidence, no second real member</text>
+<rect x="56" y="132" width="200" height="96" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="74" y="182" font-family="Segoe UI, PingFang SC, sans-serif" font-size="34" font-weight="700" fill="#2563EB">7</text>
+<text x="74" y="208" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#475569">入库文献</text>
+<rect x="276" y="132" width="200" height="96" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="294" y="182" font-family="Segoe UI, PingFang SC, sans-serif" font-size="34" font-weight="700" fill="#4F46E5">74</text>
+<text x="294" y="208" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#475569">过滤事件</text>
+<rect x="496" y="132" width="200" height="96" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="514" y="182" font-family="Segoe UI, PingFang SC, sans-serif" font-size="34" font-weight="700" fill="#10B981">6 / 7</text>
+<text x="514" y="208" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#475569">分析完成</text>
+<rect x="716" y="132" width="200" height="96" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="734" y="182" font-family="Segoe UI, PingFang SC, sans-serif" font-size="34" font-weight="700" fill="#F59E0B">4</text>
+<text x="734" y="208" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#475569">自动发现作者</text>
+<text x="56" y="282" font-family="Segoe UI, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">74 条过滤日志的最终状态</text>
+<text x="56" y="324" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">kept</text>
+<rect x="150" y="310" width="68" height="20" rx="8" fill="#10B981"/>
+<text x="230" y="324" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">9</text>
+<text x="56" y="378" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">dropped</text>
+<rect x="150" y="364" width="45" height="20" rx="8" fill="#64748B"/>
+<text x="207" y="378" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">6</text>
+<text x="56" y="432" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">error</text>
+<rect x="150" y="418" width="446" height="20" rx="8" fill="#EF4444"/>
+<text x="608" y="432" font-family="Segoe UI, PingFang SC, sans-serif" font-size="13" fill="#334155">59</text>
+<text x="56" y="500" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12" fill="#64748B">Evidence scope: abstract=7 · team space members=1 · sandbox collaboration demo is fictional</text>
+<text x="56" y="522" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12" fill="#94A3B8">Generated from real-use/scholar-pipeline.sanitized.json; not a paper reproduction figure.</text>
+</svg>

@@ -4,6 +4,23 @@
 
 > 本仓库由 `dsh-email` 科研分支整理导出，只包含文献追踪相关功能，**不依赖任何其他 DSH 插件**，也不包含团队云端协作代码。
 
+## 参赛提交信息
+
+| 项目 | 内容 |
+| --- | --- |
+| **作品名称** | DSH Scholar Tracker · 文献追踪 |
+| **Attempt ID** | `140730` |
+| **参评版本** | tag [`attempt-140730`](../../releases/tag/attempt-140730)（对应本次提交的 commit） |
+| **Skill 文件（运行所需）** | 本仓库即完整 Skill：源码 `src/`、预构建产物 `lib/`、客户端模板 `templates/`、插件清单 `cordis.patch.yml`；免编译安装包为 Release [`v1.0.0`](../../releases/tag/v1.0.0) 的 `dsh-scholar-tracker-v1.0.0.tgz` |
+| **实测材料** | [`submission/`](submission/)：真实批次脱敏快照、脱敏回执、运行轨迹、校验结果、单篇导出样例与复现脚本 |
+
+安装（免编译）：
+
+```bash
+tar -xzf dsh-scholar-tracker-v1.0.0.tgz -C ~/.dsh/profiles/desktop/node_modules/
+# 在 DSH「插件」页启用「文献追踪」
+```
+
 ## 功能特点
 
 - **邮箱授权（IMAP 抓取）**：内置「邮箱授权」设置页，支持 Gmail / Outlook / QQ / 163 等常见邮箱以及任意自定义 IMAP 服务器；可用**授权码 / 应用专用密码**，也可用 OAuth2 登录，并提供连接测试与账号健康检查。

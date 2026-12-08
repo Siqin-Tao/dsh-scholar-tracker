@@ -1,0 +1,1498 @@
+{
+  "schema": "lab-scholar-collab-plugin-integrity/v1",
+  "generatedAt": "2026-12-04T11:40:40Z",
+  "dsh": "0.2.2-rc.5",
+  "node": "24.16.0",
+  "note": "SHA-256 of every file in the two unpacked plugin trees. matchesInstalledSource compares against the installed linked source at build time; null means a build output with no source counterpart.",
+  "releaseOnlyChanges": [
+    "dsh-email/followed_authors.json is the documented empty release template; the local runtime copy is user data and is not shipped."
+  ],
+  "summary": {
+    "dsh-email": {
+      "files": 140,
+      "matched": 139,
+      "changed": [
+        "followed_authors.json"
+      ],
+      "missingInSource": 0
+    },
+    "dsh-lab-scholar-collab": {
+      "files": 105,
+      "matched": 62,
+      "changed": [],
+      "missingInSource": 43
+    }
+  },
+  "files": [
+    {
+      "plugin": "dsh-email",
+      "path": "CHANGELOG.md",
+      "sha256": "eaddc391ac5c1ea1e5ebb23715768c70cd30bb46e200b669ed402bcd588988c3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "INSTALL_WINDOWS.md",
+      "sha256": "b9c0629e486aa99c0a9bfd4500f3e3963e6b3bc82198323cc592e7901cda3347",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "LICENSE",
+      "sha256": "6a3496436afce4f8b74152d1481086ec87baea1033d14e57e465f9e20fe3d320",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "README.en.md",
+      "sha256": "a5e7bcd47e930bec36e8988e92db91b809d400efe6ece3658ea4a50de31e0f42",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "README.md",
+      "sha256": "19ec1eba3df5b81b5309efe390caf81d39f4ce4f5e76527ef75bd369a89fc1f0",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "sha256": "e2e3387066dcf65853de07040ed761690c2f32d87423746efe15a83780a93b69",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "assets/scholar-icon.svg",
+      "sha256": "e5d4fdb2108e65b227aae421bba5c7cb7f62d453ff665f2f78c0d940d95c4382",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "assets/whale-check.png",
+      "sha256": "35580180742334b1f23eab3b4570c13aac67e5bc5ed31c6b32088e7aa6556dd3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "assets/whale-fallback.png",
+      "sha256": "4c3ffda7b389d1a9e0e4a8d7bacfd9f06d9c5dfaa419ae2452bf24d3a4ee3142",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "assets/whale-happy.png",
+      "sha256": "354d32a3b261c20592e35e4cfdb99502be4489ec9d8d81597fb1131ee9c9b627",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "cordis.patch.yml",
+      "sha256": "b36e4f14708a9ba590f7e1e1a31c5b2069dc69a53ed86f0a5266717b1c8c8bb1",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "followed_authors.json",
+      "sha256": "d3d3eb2f62f70972250312496bb07ce47e0d42855bbf258ca339afbf66034343",
+      "matchesInstalledSource": false
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/agentmail.d.ts",
+      "sha256": "c17f1c8c25a14e9909c716a980638d3947c3af7684d9d7fea76edd491c66a0e2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/agentmail.js",
+      "sha256": "c9e6504cb22a1ea63406f73fc1d302aa00107055060375ce98e80883665ff559",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/approval.d.ts",
+      "sha256": "f7fc8bd063e995f3843fdf4aab25bcece73a515ed0bd87d13124830cfe2f1a61",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/approval.js",
+      "sha256": "6217835ae083c29c912527e93e0968a48818f8e3dbb956484ade53317e8d8199",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/autodiscover.d.ts",
+      "sha256": "5b7ccd94f94240e6b589de8e1285889ff8af56acf34f4a458cbd46c199ee17ba",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/autodiscover.js",
+      "sha256": "55af5c878c59c0c91b1e56f3bd246646934d90623e5f2b9daec5327b7b579d72",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/client.js",
+      "sha256": "9432075e4a86052f490f0a04707f3e3f5f4607ad180dc865e833692abc82d59f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/config.d.ts",
+      "sha256": "8acbf98e4270f07da6dd99785bd949d9293a495ea1bc2b6cf926bf81de254a24",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/config.js",
+      "sha256": "f87fa37842b15a34c913f84554e21231623fb8434a86fda40064bb9e31f0f24a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/contacts.d.ts",
+      "sha256": "64143cd35671844fea70d1f0b1be9915945724188309279300f7d1942abd27c1",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/contacts.js",
+      "sha256": "97ada76adfe6da1a1ae3e3c9a9942505ef448d389f1dd1e77cf3924d870aec01",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/credential-redaction.d.ts",
+      "sha256": "16c8bcc942fb5f7bf74ed4abede97d9b75de245fc3754673f4d1f2a4a17a0cf8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/credential-redaction.js",
+      "sha256": "c1ad3e0b7607e0fac81693d795821109754432145086d4c82906111644ae4a98",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/draft-store.d.ts",
+      "sha256": "57c40b7cfc9c2c295728c37ff4ac95375a9f7265a291b0aaa9518e2ba9161b38",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/draft-store.js",
+      "sha256": "cbc6c150b8b046f56ce0c25d1d595ee80a211993566e699ece2d46f5dd908d94",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/draft-web.d.ts",
+      "sha256": "0074ae8d07de1ce8872582c61e0f4d4c1b662db21abc809a258a05a67774ea2a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/draft-web.js",
+      "sha256": "4863f74442922b9b9fe39c37c80803f415ccac3c3d1a674b389d937af72eac68",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/google-oauth.d.ts",
+      "sha256": "02542a14f835eb1ef995a25801423959fd91f1dfb2fe55585fb10791c9c24106",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/google-oauth.js",
+      "sha256": "7a5edd8b68ca9013910f6b77a2ea11703e1d2332c9de4841f869f531e8fc3eda",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/host-config.d.ts",
+      "sha256": "8e62d42766fc2c83252b99932dd71db0217bcc8cba059a0f521f4d7e3794a506",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/host-config.js",
+      "sha256": "447f6bfef3d2a3b332255bfff5a1b472caef6072c43b6118fb830b4424b87450",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/imap-folders.d.ts",
+      "sha256": "8b8ccc2e559ad7524bc8f5c060d2b55281a13891a35d376686171434a4286e30",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/imap-folders.js",
+      "sha256": "810b8ba2bad29c1a1d0a98199700ab0b235491b08a4e8ac21a63ec41bb116682",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/imap-trash.d.ts",
+      "sha256": "5c471118a4657e43234240739e4728d28012b8830868417497ba73d161633a38",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/imap-trash.js",
+      "sha256": "15df05e33342e100524d1905b1dd5c1f2eafc502c7008b224bcfcff3d5dc077a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/index.d.ts",
+      "sha256": "ffe977e60f8e27e740074eeb07b1703e0fd71b581ef4f0620bb747f6b8a291e5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/index.js",
+      "sha256": "0db822a9456fb16cddb42fb6e726b5828c44b04621534408c096a5a46bc041f3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/legacy-settings.d.ts",
+      "sha256": "393582c10a27058e4f5917b2f3e6213b32b983334ba8051e9232256b6a48cd8e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/legacy-settings.js",
+      "sha256": "37ba89d7aba6954b81e5555ac3280edd0a6eaeb66c594eecc965d0ba47d974dc",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-client.d.ts",
+      "sha256": "724027c6a70a97d6414266f7dc99daf1ae4b01c6734ffc95b5d4e301ffa3c07e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-client.js",
+      "sha256": "a1ac9ac95b8e29055227a0c193672bd7c2943b2c5584bdc7a96e09d51bbca0ce",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-consumers.d.ts",
+      "sha256": "48f7a03f01ec088d849bb00f01de52aba46c13e8c992149f1d1ba74871e73b53",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-consumers.js",
+      "sha256": "c2f8e1cc16de6da6ce9d6979f64ae461230b0abeac7334b6937abdd7b52ce6a6",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-html.d.ts",
+      "sha256": "01f72dff9291c969ea0b6aa587f171e5599c208285bd02dc6ae346ae184b38bb",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-html.js",
+      "sha256": "8e9c23e14bc9ee07b26c7c4efe60e36fb561bc070da70279b00aba8079706763",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-service.d.ts",
+      "sha256": "c6ba7bb699d46affb572d6c35050c36b75a38be9832d611b76c741352a4fa46d",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-service.js",
+      "sha256": "2628be1ee9b48f9d5dd0b66f34e80000ba0898ee3c7e3419a65aa52796551589",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-native.d.ts",
+      "sha256": "7b264575ad556d402c01c34f0fadf851142a95c682758ec0a683560839c87292",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-native.js",
+      "sha256": "4abb5a770a1c9e9ec9acc720e574128e703f6c40470a9ab05b1a751360a060ba",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-rules.d.ts",
+      "sha256": "4532ce697547afe6e97980a6f5752670396bc56ae6caa890a47d4b884c38ef75",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-rules.js",
+      "sha256": "81a1099bc9e4e022532ae12f54e309ab1d2ec8cf12becbfe92f93be236460e4c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-store.d.ts",
+      "sha256": "635384ba9493790ce966d7edb263c927a7a63c4b326f02ca0d5e0b1d991da6bb",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-task-store.js",
+      "sha256": "2d30e54ee46865a38f0c7f5ab0bb7489fd5d89f63e62877b9077ea618bf04bff",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-tasks.d.ts",
+      "sha256": "b0064e50cf4e62e7a9f6d046af8d2f9cbf21bc2c926e10c12251ec4691c5684d",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-tasks.js",
+      "sha256": "89b166d451f16ab0d0b56ac774cb4a3dd108460809398abe88052f8f02515d56",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-tls.d.ts",
+      "sha256": "1d0148d6964d7f7fbbe52c170c087b70345321003a439207143c35c1e05d93d8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mail-tls.js",
+      "sha256": "ac8b3fc1817b6c82ce65f3b92769bbe756f9a59484d9176a8f79f25300a32e2c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mailbox-web.d.ts",
+      "sha256": "561fa4e30cb65c1f9bb64e1a283f874238df8e4e84381fe0d1b4384eea3ec7c9",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/mailbox-web.js",
+      "sha256": "3a576f9434d15617f9511f763fa0bba0f77d6a41a80dfb74a6b2bdeba25ab804",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/oauth2-storage.d.ts",
+      "sha256": "ef0d5ede30d79e0e9a4b517af5b358062bc26aaa54edf585357151568831bb78",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/oauth2-storage.js",
+      "sha256": "9cd5f89ff66b4f347a25a064a2d9adb293bbddeed5384eeb4b4a795162798cd5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/oauth2.d.ts",
+      "sha256": "c4fc7d768446e85fbbdf84dff84dc148a7dc669282a2a4ada732b12cc06924ee",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/oauth2.js",
+      "sha256": "6713be126cd6e048544362e45c9232a12095dc836afcc2a6b3103b09b62e8ecd",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/outgoing-body.d.ts",
+      "sha256": "6d3a35b1408bca60539509f3f4f7ebd8c6169ce3ce775c75220f13a7cb3f39f5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/outgoing-body.js",
+      "sha256": "b7312890bec346dc82ae5b66c52efb85fdb4d1cfc2cca331789455a1419ba628",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/parse.d.ts",
+      "sha256": "68fdaa5668c2a40605f580679f9481bad621f4484b5f294bb7338c196463de42",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/parse.js",
+      "sha256": "c24ba5e7ba244e313a98f330d7c171c27bc65cc942c0f5727848e2564cc985a7",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/pop3-wire.d.ts",
+      "sha256": "aef31a287e53ee225379d3df39b58983a3dcedd8b87f7fda3ccb614670f2b0b2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/pop3-wire.js",
+      "sha256": "b96f2a23c706656ab5b388dd87a05ec1e1f66d4dbedd1bcf240a5458c36c076c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/pop3.d.ts",
+      "sha256": "48293295ed1b7b372c907256d7eeff4ed871152cc45a8a973b8d1a5ababa959f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/pop3.js",
+      "sha256": "f4fc9e37817af77693fa44d52e1362a7453aabaf1289a29b8734752ef7ef64f3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/proxy.d.ts",
+      "sha256": "abb5618771c81ebf60f0637b40a141263afcbc0223297e01494791c88165defd",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/proxy.js",
+      "sha256": "0266c3df1a598aacd92340138330075bd027a5f864ef50dc1f87f5b8e2c80942",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-address.d.ts",
+      "sha256": "fe28623e3cf9032a9a607d4ff93b992bc8a9f25f5f023d0d36a1218694d1f9d5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-address.js",
+      "sha256": "a3e51c12448ec245ea8554d5ff784a9fd0bac3572f8e39cc528632f6170e880f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-dns.d.ts",
+      "sha256": "14c36b837713fa903a9616c6008cdd8c58bdaf8fd9b679e5e0a599c5ec3a0f09",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-dns.js",
+      "sha256": "807983d38eb6876bd1e41ae93cf14412bc3b2c874632fc28616fb72cdbe8ca33",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-download.d.ts",
+      "sha256": "ed5a64ddc536a456ec3b6b990a90d96bff2cff8f4a0779e9a76dfab93c641769",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/public-download.js",
+      "sha256": "b1e3778ab2cb8f44cac24a5bb11b06bd8f6c5b3df3388e21a8739e6e1535fddd",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/recipient-policy.d.ts",
+      "sha256": "562497ce03e185a9cc82daca8013ed784865440c5534ab916d4a75c5b65a3bb9",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/recipient-policy.js",
+      "sha256": "93950f7c8179de4cce190f956046a600017c21afb0ae0a37311262515ecbd793",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/reply-locale.d.ts",
+      "sha256": "814beda81a9e18e70f2c24c1ccd168d7068fcc7aee703550dcb9e31a894a888a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/reply-locale.js",
+      "sha256": "fb858a368651e01ab429045144d1899ff2a64eecbd08c66eb11b8eb9fd8f25b6",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/rich-body.d.ts",
+      "sha256": "1d645478b2fe18d9aab17a0643911c8096b7b186d1110859e992807a38514259",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/rich-body.js",
+      "sha256": "ca0c7597a8cccb58ba4e9a5747e149058bdf19afa66d62bcd6beed2c041c3a7c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/runtime.d.ts",
+      "sha256": "9d6c07f4164b9e08b9e66823a1d5139d93548e0fb8352337ded9f04ab93be690",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/runtime.js",
+      "sha256": "446d6f32beca2d52dc6e14f129e222d08c48cbfef807a712be29d1d4a998b1d4",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/schedule-tool.d.ts",
+      "sha256": "bca41bdecd8f420397c27e9495aab2c781f42532157f738a2122ee3bd6eb7642",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/schedule-tool.js",
+      "sha256": "0c1ec45cccd9c6dce7cbe588cff3cc7946021f4708a2c59423fb21cd4db96f73",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scheduled-time.d.ts",
+      "sha256": "88097a111fbe7aa1503d9a5b899c2a2826a60de9834bd5c1a62dbc9ac54bfe06",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scheduled-time.js",
+      "sha256": "bea3813f25765182f15840ad5a5c8ae2d9e62f25701425432cc7a5b12a925e85",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/agent.d.ts",
+      "sha256": "48f2f1409ff7cafbcddeff670a8c5e41a8f3633152fa085096717fb9f5575805",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/agent.js",
+      "sha256": "cb4ee1f56d7d691577d8de36adde5f69149f76b31229b4db9ce77d51d3563412",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/application.d.ts",
+      "sha256": "59af57ae4b8b64fa4438114c1a2b6fdb3c4a2c779a4d46be9a08fae496a374af",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/application.js",
+      "sha256": "10762bfd67c5ced750b34c47bdeffb02d61592a2a0d3def283095d3c13e0253f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/clean.d.ts",
+      "sha256": "9463d6bcedaf878d89b743c924e22238cbfe9ba59f6923fb7d336ea7a536746f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/clean.js",
+      "sha256": "5cea3779a128ed90e75ec693f692d85022f408f55d6a61102722b5104a3a8b13",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/discovery.d.ts",
+      "sha256": "d84773b693a0d24e349d2088f7fdb1cac3dc4ed6c6e5cd18b0a82bd7105e6ecd",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/discovery.js",
+      "sha256": "39339f9880bab5b65375eca8144240af7285f6b1192d95992cfcf77f9e84bce2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/email.d.ts",
+      "sha256": "076848b6796693f01ad8e79ee3ae1fb69d272350bcedf08a14e4856ebcb17c72",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/email.js",
+      "sha256": "65b503e5484518dfdaef63e7fc5e3f2fe1842101a11239d821d0489fa0e99f8e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/filter.d.ts",
+      "sha256": "fbc1e6e747bf67eab143576f6aced6bfb0fdfadd0fd9cdc0676179bce45369b8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/filter.js",
+      "sha256": "08ca26c19c9e5c619aaea1921f4701dbf48b32a8c74c1a7fc62b8f86a778c878",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/fulltext.d.ts",
+      "sha256": "fdddd220a13289eafd15aa2877d1a991f42d4be21d9ac9265bc34f647700c594",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/fulltext.js",
+      "sha256": "5609f58b38fe790615104a650d02c69c148ea59d81d136eda6d3e7332c06dcc9",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/index.d.ts",
+      "sha256": "7bc4a4a71fdf53b91f21fa23b87e1a17e058b4cd0d44feb297439fa573de1f10",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/index.js",
+      "sha256": "223188a3ea64826984e843a1c467499dacaa100c06abe3cf72805e7ae035d4b6",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/metadata.d.ts",
+      "sha256": "e87da010f7df55f7920e2ec0c5e5b7d6b2049d8c573a674656b07f27f759bae2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/metadata.js",
+      "sha256": "e13f609ba6b12a6000580b5589e261660cc5cd6e7e66f59ea0185b902fb2fbd8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/original.d.ts",
+      "sha256": "ea40644d58dfdfe58e9044ed14ee259e6f368d637753b539cccfdbd8c0800ad5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/original.js",
+      "sha256": "54c7101b7f38687cb20c10509d1d8af4d149bd0bf2d6fe76d2c62b17bb60adde",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/pdf-text.d.ts",
+      "sha256": "3e021c9b6d229f05167d67c8a77dc270e887e563b4f1444daeca3a0de9de5c74",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/pdf-text.js",
+      "sha256": "48ce490feb693403ee42215dc4809b6bddfd110183bf274bdfb51a6f4c8d2b3d",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/store.d.ts",
+      "sha256": "c20b6e8bae9899410a295002e169eb85caa80b3a030e6625fb65fd2dc2b29e1c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/store.js",
+      "sha256": "7f712bbb58a993d81e20a4dd7d92aad4395d9353d0316e8ce75b4cf800bb69e8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/tool.d.ts",
+      "sha256": "266a0d849a206a3140d4ec595c8d812fd8829518946b8b603b904dc009a91a27",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/tool.js",
+      "sha256": "744ef7aaa17ba0a2b3eae15310a8236303aff3e31f1c3d0bf39523eddda8d814",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/tracker.d.ts",
+      "sha256": "52801904a0c6ec8155b88882a3c9d19c14742a4fc78404412fff44d32d62f7bd",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/tracker.js",
+      "sha256": "495ed797d2d56e5366d5ea775ba20de4a76609511d970f5840193900396e7b31",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/types.d.ts",
+      "sha256": "a5be0b84e2b86aadf69b21837b80532f00d94c7d8e2d15b5cd0b830b741ae433",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/types.js",
+      "sha256": "9d126beaf5b5545f7faa8cd66221fffdaec6fecbb76231797e102b55e0d28c7f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/web.d.ts",
+      "sha256": "2977f129ef9f277afafe026d3a810e126a210749517bc319ae97394c8a7a6f8a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/scholar/web.js",
+      "sha256": "15e9b464435f9cc5d1bdf85605d455bf73ee69cd0b548ee82d6a234b62d9fecc",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/settings-secrets.d.ts",
+      "sha256": "933d1b54ad109d1e2867a1585edf2f0e68c1f14c3017d92474f0b732ef17a94e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/settings-secrets.js",
+      "sha256": "dd27d5abeb725f5581ff8f7d2248bb6fd80ce96eb22c5cb3fc15d86fce3bbc8f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/settings.d.ts",
+      "sha256": "97eaddd5178737d40cce493453306c4c29a45682020b936a9684de0700a7556f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/settings.js",
+      "sha256": "0628d1cc34983eb672858013adb8f27f8b064f18eba00b4337a2a476d678c214",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/tool-contract.d.ts",
+      "sha256": "d430a59b6c1caa82e1a009f17ecebdd9d94b7a497f1e430f5ac0977ddef1c26c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/tool-contract.js",
+      "sha256": "6db740364799ba937d6d64958fd7a4e959c4ca90d3f83ef24dbe3585fdbb839a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/tools.d.ts",
+      "sha256": "a6375eaaf511ed0cb22015a1ee52e30f5e4085916820027d5dac7133aca6663a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/tools.js",
+      "sha256": "8f0dce751a19e8c6783ec07d9d05260ea4e49c3ac31eba15476dd6dd0297b0b6",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/types.d.ts",
+      "sha256": "0563e860273b6718cd952a80295344bae1832754032b18f2a1f6b51ea3bf0873",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/types.js",
+      "sha256": "50c35a4b5e8d98abd5022092244e7a0bf5790dd098d1b173f2b07922dc492977",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/web.d.ts",
+      "sha256": "35270f060090491d9f3d0fb265b332c8f35ef27420bd8f287acff70c01f9452b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "lib/web.js",
+      "sha256": "54ff32c174b956ebe85a7634ec76e19bfccc8c5e4b282be005a837838d29a73a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "locale/en.json",
+      "sha256": "1412c8df3b2ab698d6eea595d3e3fa8b4665ea3ebb3f0b6e5c523278f29b7741",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "locale/zh.json",
+      "sha256": "8cca42a48bf8f23f90fb594434d2469a5cbd92059691cf47a43977dcffb70355",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-email",
+      "path": "package.json",
+      "sha256": "daf883c176c71b67b2f937d4a3536ffa1be09ed55bcd3a83b78fe86bb56c309e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "LICENSE",
+      "sha256": "d4ec1c29ea18cb27c6c4c5e950fd947d8611d18b2199a13d3cf55b9482503f06",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "README.md",
+      "sha256": "0ed8c567ae6f45a5d5764f2f261ef8fbc12fa99061c8af1a5fd9113628d4e14c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "assets/icon.svg",
+      "sha256": "076ba95dbbe41d501ff4a292752fc7152244c999d511444c44cbf8411f11d4b3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "config/cloud_config.example.json",
+      "sha256": "93e9e2a882c051643f1b41966659371e6297c23571b75a531ec23bf301b64cd8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "cordis.patch.yml",
+      "sha256": "cfd759ca581b315eafe14db841b20f4fe57f8b1c0ad3fe1ba42effef563b0e6b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/agent-runner.d.ts",
+      "sha256": "2bfec53e6a6a0cccf8e9e885ff60447102186ef07cca3ff4b9d268f2b0ef412b",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/agent-runner.js",
+      "sha256": "923918bbdefac1c81fa6d30cdfdc68c0e8bfd5f878f22e1a79d20ef7fe97480c",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/application.d.ts",
+      "sha256": "6e850ced46ba6b6afb76db0c3c8a8c7397f0099cd9b06f1f44122b56362af814",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/application.js",
+      "sha256": "435a0d6a5a2c6b863f8c163be5bb03c148274bf91108766905b1341d1c46cc8f",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/atomic-json.d.ts",
+      "sha256": "2dba51b0672dd1fb7b9cd45c117b561b15a1932b026ff1525258b11e69134dbe",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/atomic-json.js",
+      "sha256": "eb3913240bbd6d56a4cb9b7bc082030e7612d56b51d2b0f5350f6008c0fd2965",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/client.js",
+      "sha256": "8d0acc1ddef42aac1758bd8afccf89c676dfffef55f4c7681fada7548420b9aa",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/config.d.ts",
+      "sha256": "1a92680380820006a76ce0fd16b08e2ab2543853b915e0502f6f471b67a7fe09",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/config.js",
+      "sha256": "6e88606c19faa807d6a28fa1d6fb7ce8317c125ef9333c42da9f0e3b34bb85ec",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/index.d.ts",
+      "sha256": "31fbd4eca43f9a2431005c83a887fa67af21048344222b2a2ec4863f357f3f4d",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/index.js",
+      "sha256": "55aae9afa4646ab07dabaad99bffd1289f9785233095518506fc34daa1d0b179",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/analysis.d.ts",
+      "sha256": "66bf1108f7667118d51a3e61d3df241334620a038444afd09ec96794da311273",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/analysis.js",
+      "sha256": "6edf7b7d0d9c8e979dd9f62e2e39ecf522136a4b19acc1a1414c0ba749c561f4",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/application.d.ts",
+      "sha256": "03158174096c737ed3599b8f0af3531ffad45beabc5ddea907df43f63c09cbb0",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/application.js",
+      "sha256": "67f484b4e4dbf7a02529741e6330b8da8dcfc519fce3f0588c0fdc25999bf458",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/clusters.d.ts",
+      "sha256": "e22141cb6967bee33001a002f4ad021b36ab19bfd998a788ee2cb01de7a33b46",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/clusters.js",
+      "sha256": "ebb5222f4852d89545aad8d278a3d9bd7a3d9fbee83d5f06f4de636f65eaaea2",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/filter.d.ts",
+      "sha256": "d4713783c3ff8f57e45325a15a6e4fa3117ed1486814a919b73b0d58456fefb1",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/filter.js",
+      "sha256": "080010b27c9d9c19df028bfd09547ce842a45cdd49c1d4ceb71e6b55d8964a19",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/gmail.d.ts",
+      "sha256": "a9aaefe0be3ac990fc332ead00007363e81335eb774c2df0d8c8815deecf13b0",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/gmail.js",
+      "sha256": "bf3b0f214624a63610f395b7c9a11def725037594a3189f45e504c2fcaad110b",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/http.d.ts",
+      "sha256": "34f0d24f7e3a47f14ae0d2f22c413a589e1d5a1e85ce973a36c8669fa427131e",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/http.js",
+      "sha256": "f1742a8d51aac6b7df05e355943816975c5bc4c235626ec373052c22f99d60cf",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/index.d.ts",
+      "sha256": "28f8dc6bbc74008f039f28600570f234759fbcb603ab4c7902679dd912a8fc03",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/index.js",
+      "sha256": "df16f7502854a995258931ddf545753fc172397c27397f0139cc8a2eb22ba531",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/storage.d.ts",
+      "sha256": "39081dbc5ed8bee57c9988c7db20905247cd66d374542f91408612d0e50fef9a",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/personal/storage.js",
+      "sha256": "77cf4f0ddd704f68e7e69670cf6f4cd394b70e0a40b10b4748ed8bf59d876e0e",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/application.d.ts",
+      "sha256": "866f69f2ea3dfa6bd63cb2900a4b0882747852a7030857d7cbd906ee82c34f58",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/application.js",
+      "sha256": "1eb09649e643726fcdf1d2bd4035f190e140d2812273f0ce41746f2ef3f992a0",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/clusters.d.ts",
+      "sha256": "bd6788f89c0c9146cb625fc83a4dfe1867db6638b5a3f7aabbf3ad9cf33dae8b",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/clusters.js",
+      "sha256": "b86b191a7ba6ceb93696e20a7a6986d73b482748f8f8b4f4e22d7baf2d7cd350",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/index.d.ts",
+      "sha256": "24d225f3b166ea3359e340bfe00fc12eb8ae43bda1f39692bbf5142ef5c967f7",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/index.js",
+      "sha256": "692d5d7b0fae9b47dd6e0549415161c8775924ef1300fd623500be77dd1c59c5",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/sandbox-store.d.ts",
+      "sha256": "7bd380d51e85e3a3d3a7892c986c83ffe9e639b5f9926eb4bad9a9033fb34ef4",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/sandbox-store.js",
+      "sha256": "ce2091f983df0ea13b8205586732909be132a47fbfffd9e59204b586a5d9538c",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/store.d.ts",
+      "sha256": "a78b6a6e4679e60d38169e5e25b48cd16d38f5f0e49ecdbf840cb3e96c30d842",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/store.js",
+      "sha256": "001da4b2851434f573a343129058837793f119197782ff17fb17e9adb45c2aee",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/supabase-store.d.ts",
+      "sha256": "84d1bc1926963bcb166759334441961b4ca0bc4ee18830eb307d84b1bf4a4dc2",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/team/supabase-store.js",
+      "sha256": "e4763fb4d68dec26090cb64028c6532c70a347c2f38c7c284c742708616e8e02",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/tools.d.ts",
+      "sha256": "1ab4c41c4a05fcff078043c1b45f9325807420d9e39552ea9f38e9fce0c3fd31",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/tools.js",
+      "sha256": "5202975d6ca526824a8875e8e603844b60b9e192ce5664ce9160e79f10c98ef2",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/types.d.ts",
+      "sha256": "dc7f51a571ba6e75897cfdd45eb3bf9b961eaabe7483a5d7f6a3cab213f7cd43",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "dist/types.js",
+      "sha256": "858240d82bd43bab582f7681d751d710b5dc0bbfdc80527052bae91353df26b1",
+      "matchesInstalledSource": null
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/agent-runner.d.ts",
+      "sha256": "2bfec53e6a6a0cccf8e9e885ff60447102186ef07cca3ff4b9d268f2b0ef412b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/agent-runner.js",
+      "sha256": "923918bbdefac1c81fa6d30cdfdc68c0e8bfd5f878f22e1a79d20ef7fe97480c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/application.d.ts",
+      "sha256": "6e850ced46ba6b6afb76db0c3c8a8c7397f0099cd9b06f1f44122b56362af814",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/application.js",
+      "sha256": "435a0d6a5a2c6b863f8c163be5bb03c148274bf91108766905b1341d1c46cc8f",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/atomic-json.d.ts",
+      "sha256": "2dba51b0672dd1fb7b9cd45c117b561b15a1932b026ff1525258b11e69134dbe",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/atomic-json.js",
+      "sha256": "eb3913240bbd6d56a4cb9b7bc082030e7612d56b51d2b0f5350f6008c0fd2965",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/client.js",
+      "sha256": "8d0acc1ddef42aac1758bd8afccf89c676dfffef55f4c7681fada7548420b9aa",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/config.d.ts",
+      "sha256": "1a92680380820006a76ce0fd16b08e2ab2543853b915e0502f6f471b67a7fe09",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/config.js",
+      "sha256": "6e88606c19faa807d6a28fa1d6fb7ce8317c125ef9333c42da9f0e3b34bb85ec",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/index.d.ts",
+      "sha256": "31fbd4eca43f9a2431005c83a887fa67af21048344222b2a2ec4863f357f3f4d",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/index.js",
+      "sha256": "55aae9afa4646ab07dabaad99bffd1289f9785233095518506fc34daa1d0b179",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/analysis.d.ts",
+      "sha256": "66bf1108f7667118d51a3e61d3df241334620a038444afd09ec96794da311273",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/analysis.js",
+      "sha256": "6edf7b7d0d9c8e979dd9f62e2e39ecf522136a4b19acc1a1414c0ba749c561f4",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/application.d.ts",
+      "sha256": "03158174096c737ed3599b8f0af3531ffad45beabc5ddea907df43f63c09cbb0",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/application.js",
+      "sha256": "67f484b4e4dbf7a02529741e6330b8da8dcfc519fce3f0588c0fdc25999bf458",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/clusters.d.ts",
+      "sha256": "e22141cb6967bee33001a002f4ad021b36ab19bfd998a788ee2cb01de7a33b46",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/clusters.js",
+      "sha256": "ebb5222f4852d89545aad8d278a3d9bd7a3d9fbee83d5f06f4de636f65eaaea2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/filter.d.ts",
+      "sha256": "d4713783c3ff8f57e45325a15a6e4fa3117ed1486814a919b73b0d58456fefb1",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/filter.js",
+      "sha256": "080010b27c9d9c19df028bfd09547ce842a45cdd49c1d4ceb71e6b55d8964a19",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/gmail.d.ts",
+      "sha256": "a9aaefe0be3ac990fc332ead00007363e81335eb774c2df0d8c8815deecf13b0",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/gmail.js",
+      "sha256": "bf3b0f214624a63610f395b7c9a11def725037594a3189f45e504c2fcaad110b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/http.d.ts",
+      "sha256": "34f0d24f7e3a47f14ae0d2f22c413a589e1d5a1e85ce973a36c8669fa427131e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/http.js",
+      "sha256": "f1742a8d51aac6b7df05e355943816975c5bc4c235626ec373052c22f99d60cf",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/index.d.ts",
+      "sha256": "28f8dc6bbc74008f039f28600570f234759fbcb603ab4c7902679dd912a8fc03",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/index.js",
+      "sha256": "df16f7502854a995258931ddf545753fc172397c27397f0139cc8a2eb22ba531",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/storage.d.ts",
+      "sha256": "39081dbc5ed8bee57c9988c7db20905247cd66d374542f91408612d0e50fef9a",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/personal/storage.js",
+      "sha256": "77cf4f0ddd704f68e7e69670cf6f4cd394b70e0a40b10b4748ed8bf59d876e0e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/application.d.ts",
+      "sha256": "866f69f2ea3dfa6bd63cb2900a4b0882747852a7030857d7cbd906ee82c34f58",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/application.js",
+      "sha256": "1eb09649e643726fcdf1d2bd4035f190e140d2812273f0ce41746f2ef3f992a0",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/clusters.d.ts",
+      "sha256": "bd6788f89c0c9146cb625fc83a4dfe1867db6638b5a3f7aabbf3ad9cf33dae8b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/clusters.js",
+      "sha256": "b86b191a7ba6ceb93696e20a7a6986d73b482748f8f8b4f4e22d7baf2d7cd350",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/index.d.ts",
+      "sha256": "24d225f3b166ea3359e340bfe00fc12eb8ae43bda1f39692bbf5142ef5c967f7",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/index.js",
+      "sha256": "692d5d7b0fae9b47dd6e0549415161c8775924ef1300fd623500be77dd1c59c5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/sandbox-store.d.ts",
+      "sha256": "7bd380d51e85e3a3d3a7892c986c83ffe9e639b5f9926eb4bad9a9033fb34ef4",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/sandbox-store.js",
+      "sha256": "ce2091f983df0ea13b8205586732909be132a47fbfffd9e59204b586a5d9538c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/store.d.ts",
+      "sha256": "a78b6a6e4679e60d38169e5e25b48cd16d38f5f0e49ecdbf840cb3e96c30d842",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/store.js",
+      "sha256": "001da4b2851434f573a343129058837793f119197782ff17fb17e9adb45c2aee",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/supabase-store.d.ts",
+      "sha256": "84d1bc1926963bcb166759334441961b4ca0bc4ee18830eb307d84b1bf4a4dc2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/team/supabase-store.js",
+      "sha256": "e4763fb4d68dec26090cb64028c6532c70a347c2f38c7c284c742708616e8e02",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/tools.d.ts",
+      "sha256": "1ab4c41c4a05fcff078043c1b45f9325807420d9e39552ea9f38e9fce0c3fd31",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/tools.js",
+      "sha256": "5202975d6ca526824a8875e8e603844b60b9e192ce5664ce9160e79f10c98ef2",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/types.d.ts",
+      "sha256": "dc7f51a571ba6e75897cfdd45eb3bf9b961eaabe7483a5d7f6a3cab213f7cd43",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "lib/types.js",
+      "sha256": "858240d82bd43bab582f7681d751d710b5dc0bbfdc80527052bae91353df26b1",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "locale/en.json",
+      "sha256": "e038c81ef8f78e559ad13f1b4f64388f23093c5f1eb71046cf1e33e0a74a653c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "locale/zh.json",
+      "sha256": "970785648de4023b227f1abce284a4eec8ed2125a1bf4c49e5b94ed6b71dbb1b",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "package.json",
+      "sha256": "e8dda1b22b42108bfca274238368009b82f1b3095310219134688170146dea18",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "samples/sandbox/personal.json",
+      "sha256": "0b59bf7fbd03fdf9a02e6b540150491c5cd17313257c1fbbf3b9e3e63e7b6874",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "samples/sandbox/team.json",
+      "sha256": "4159d7ddf4f0cc8576d95e90e95288b2ac129e670e043920790adb0d9f66e78c",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "supabase/schema.sql",
+      "sha256": "1f4a25eef45956007bc75f9886532373f7164d44261e39e0d5fd3f49b879b2d8",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/client.js",
+      "sha256": "9c40526c52224e45d285f3510f85dc38282b830f48658c6f93a7bb122ab9f081",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/mindmap.js",
+      "sha256": "5acd96009e2671f3c27a8066f8236936082fe6b7ceaacf5f74e955c2516058b3",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/personal-features.js",
+      "sha256": "97450593f97e3f3eee6018f8448da3edc0ad6a83e07717f11d403a2d964bbcfc",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/personal.js",
+      "sha256": "f2c133549c57718ebe3214ecb80f7967d187533f9d200a3d8449a06ead65c736",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/team.js",
+      "sha256": "2ba843378348dd302dfaa5ac725f7bb08513066517c34391019ce607e623204e",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/ui.js",
+      "sha256": "19f433665e410f851661eefc009e534e5b63e454363604aceb241825fd6eaca5",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/workbench.css",
+      "sha256": "aaf42cf2512100135c300553dac4f5d1fa176f168d02c3e617096a42014a1a37",
+      "matchesInstalledSource": true
+    },
+    {
+      "plugin": "dsh-lab-scholar-collab",
+      "path": "templates/workbench.js",
+      "sha256": "f29330c5c32d3ee5a55c6c23bf68d6aa26aef92e2e6e1b1cc50de7aec7ab39bc",
+      "matchesInstalledSource": true
+    }
+  ]
+}

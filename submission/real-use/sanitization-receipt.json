@@ -1,0 +1,52 @@
+{
+  "schema": "lab-scholar-collab-sanitization/v1",
+  "sourceFiles": [
+    {
+      "name": "library.json",
+      "bytes": 68590,
+      "sha256": "a0cc795dd118b0676e2ebab8c95def8d9114e072e1030fc88f2b09044c2020cd"
+    },
+    {
+      "name": "filter-log.json",
+      "bytes": 19648,
+      "sha256": "b056f0807e4410862367de8b7bfe581573ee83df3c51695ce1092b30055e09ed"
+    },
+    {
+      "name": "settings.json",
+      "bytes": 579,
+      "sha256": "37f607e22ca6292a0be8f8a235cbe920d3708c7d761a3712867e350d5620926f"
+    },
+    {
+      "name": "followed_authors.json",
+      "bytes": 809,
+      "sha256": "941df75d3c62528c1a538841ed7c20665814df79d7855ae8818a84a3f4e7d206"
+    }
+  ],
+  "retained": [
+    "aggregate counts",
+    "paper title",
+    "DOI",
+    "journal",
+    "publication date",
+    "paper type",
+    "evidence scope",
+    "analysis status",
+    "AI score (integer)"
+  ],
+  "removed": [
+    "mail address and account binding",
+    "member/display names and member IDs",
+    "mail subject/body",
+    "abstract and model-generated text",
+    "analysis session IDs",
+    "message UIDs and watermarks",
+    "Supabase URL/key/space ID",
+    "local absolute paths",
+    "followed-author names"
+  ],
+  "rules": [
+    "Only the author's own data directory is read; it is not copied.",
+    "Free-text fields are never emitted, only enumerated status values.",
+    "The sandbox collaboration demo is emitted with fixture=true and fictional labels."
+  ]
+}

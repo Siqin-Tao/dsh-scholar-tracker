@@ -1,0 +1,50 @@
+$ python3 src/verify_delivery.py
+PASS email.archive: dsh-email-1.0.1-scholar.4.tgz + dsh-email
+PASS email.file_count: 140 files in archive
+PASS email.lib_present: lib/ shipped
+PASS email.version: 1.0.1-scholar.4 == 1.0.1-scholar.4
+PASS email.has_lib_index.js: lib/index.js present
+PASS email.has_lib_client.js: lib/client.js present
+PASS email.has_cordis.patch.yml: cordis.patch.yml present
+PASS email.has_README.md: README.md present
+PASS email.unpacked_matches_archive: 140 files identical
+PASS collab.archive: dsh-lab-scholar-collab-0.1.1.tgz + dsh-lab-scholar-collab
+PASS collab.file_count: 105 files in archive
+PASS collab.lib_present: lib/ shipped
+PASS collab.version: 0.1.1 == 0.1.1
+PASS collab.has_lib_index.js: lib/index.js present
+PASS collab.has_lib_client.js: lib/client.js present
+PASS collab.has_supabase_schema.sql: supabase/schema.sql present
+PASS collab.has_cordis.patch.yml: cordis.patch.yml present
+PASS collab.unpacked_matches_archive: 105 files identical
+PASS integrity.manifest: 245 recorded files match
+PASS readme.required_terms: ok
+PASS readme.has_privacy_boundary: privacy section present
+PASS readme.has_install_order: installation order present
+PASS real_use.fixture_false: fixture=false
+PASS real_use.papers_count: papers=7 listed=7
+PASS real_use.analysis_counts: done=6 failed=1
+PASS real_use.evidence_scope: abstract=7
+PASS real_use.filter_events: 74 filter events
+PASS real_use.inserted: 7 inserted
+PASS real_use.team_collaboration: team members=2 shared=1 annotations=1 claimed_by_second=true
+PASS real_use.real_collaborator: real collaborators=1
+PASS real_use.no_free_text_fields: no forbidden paper fields
+PASS real_use.no_session_ids: no session/UID fields
+PASS collab.fixture: fixture=true
+PASS collab.notice: fictional notice present
+PASS collab.papers: 6 demo papers
+PASS collab.claims: 2 demo claims
+PASS collab.annotations: 9 demo annotations
+PASS collab.status_disclosed: two-member collaboration status disclosed
+PASS privacy.no_personal_or_secret_patterns: clean
+PASS privacy.no_local_config: no local Supabase config
+PASS privacy.no_dotenv: no env files
+PASS sample.manual_import: Attention sample present
+PASS sample.sandbox_fixtures: sandbox fixtures present
+PASS sample.fixture_marker.personal: fixture marker
+PASS sample.fixture_marker.team: fixture marker
+PASS overview.svg: actual-use-overview.svg
+PASS: all 46 delivery checks passed
+
+verification exit code: 0

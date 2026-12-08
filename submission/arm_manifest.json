@@ -1,0 +1,218 @@
+{
+  "arm_version": "1.1",
+  "paper": {
+    "title": "科研协作插件：课题组文献筛选、认领与批注的交接工作台",
+    "challenge_id": "challenge-8dcf809c",
+    "target_claims": [
+      "A single self-contained DSH package (complete email + Scholar pipeline + lab collaboration workbench) installs without any other plugin",
+      "The collaboration layer hands off literature screening decisions (claim + annotation + sanitized export) between lab members",
+      "The package is built from unmodified plugin code; local personal data is excluded and real-use evidence is de-identified",
+      "A second lab member actually claimed a shared paper in the live Supabase space (1 shared paper, 1 claim, 1 annotation); sample size is small and disclosed"
+    ],
+    "target_figures": [],
+    "target_tables": []
+  },
+  "entrypoint": "src/run_verification.py",
+  "entrypoint_args": [],
+  "environment": {
+    "dependencies": "Two prebuilt DSH plugins with runtime dependencies bundled into lib/; offline delivery verification uses only the Python 3 standard library",
+    "lock_file": "plugin/dsh-lab-scholar-collab/pnpm-lock.yaml",
+    "python_version": "3.9+",
+    "estimated_runtime_minutes": 2,
+    "gpu_required": false
+  },
+  "execution": {
+    "log_path": "results/run.log",
+    "exit_code": 0,
+    "artifacts": [
+      {
+        "id": "verification-summary",
+        "path": "results/verification-summary.json",
+        "type": "metric",
+        "format": "json",
+        "checksum_sha256": "3acd8fa0a529d91083492c9d88432cc735c700386aa70f962d277deef5717565"
+      },
+      {
+        "id": "actual-use-overview",
+        "path": "results/actual-use-overview.svg",
+        "type": "figure",
+        "format": "svg",
+        "checksum_sha256": "603302bff44907ae643898f44bcc72caf50cb8e2b0e9efe8df61bca011f0ae07"
+      },
+      {
+        "id": "real-use-json",
+        "path": "real-use/scholar-pipeline.sanitized.json",
+        "type": "data",
+        "format": "json",
+        "checksum_sha256": "11ed2beb5903b1e8ba3eee2456c8a2fdf4de32eba0504eb57b5fd125c65c8632"
+      },
+      {
+        "id": "real-use-report",
+        "path": "real-use/monthly-summary.sanitized.md",
+        "type": "data",
+        "format": "txt",
+        "checksum_sha256": "95afc9f788045d62e4b6bd0f81594270735a4e8bfbad16d62310f2aa860ff852"
+      },
+      {
+        "id": "real-use-receipt",
+        "path": "real-use/sanitization-receipt.json",
+        "type": "data",
+        "format": "json",
+        "checksum_sha256": "f94e7d4ad0484595f6fbf6a18b756c3c71fe7f50bbbd68ba3d23895d58fe2482"
+      },
+      {
+        "id": "collaboration-demo",
+        "path": "collaboration/sandbox-collaboration-demo.json",
+        "type": "data",
+        "format": "json",
+        "checksum_sha256": "32c6545a6f130462fd137c7a75dba70624a7cfa12da9837888e6efe8c028990b"
+      },
+      {
+        "id": "email-package",
+        "path": "plugin/dsh-email-1.0.1-scholar.4.tgz",
+        "type": "data",
+        "format": "other",
+        "checksum_sha256": "0a0156a4713770b10660144f022d9023edf9a86e3bd8ddc252112bef5eb68d3c"
+      },
+      {
+        "id": "collab-package",
+        "path": "plugin/dsh-lab-scholar-collab-0.1.1.tgz",
+        "type": "data",
+        "format": "other",
+        "checksum_sha256": "305077c2d47353909d81afb220277da9b80f439985fe3908ac4182990ec5503f"
+      },
+      {
+        "id": "plugin-integrity",
+        "path": "docs/validation/plugin-integrity.json",
+        "type": "data",
+        "format": "json",
+        "checksum_sha256": "2aa98236c1dee15ab277c4406fd9f1c7bc54d803a524a328b3cabda4796605cd"
+      },
+      {
+        "id": "manual-sample",
+        "path": "samples/scholar-paper-import.md",
+        "type": "data",
+        "format": "txt",
+        "checksum_sha256": "16bf326d1c4f59cdf2e6432bd2bbdfe5193dbf189541006282ea689f87274380"
+      }
+    ],
+    "ran_at": "2026-12-04T11:53:17.778974Z",
+    "wall_time_s": 11.529,
+    "ran_by": "agent:lead (DeepSeek Harness)"
+  },
+  "expected_outputs": [
+    {
+      "name": "Two-plugin package",
+      "type": "data",
+      "produced_by": [
+        "email-package",
+        "collab-package",
+        "plugin-integrity"
+      ],
+      "comparison_method": "exact_match",
+      "expected_value": {
+        "emailPlugin": "dsh-email@1.0.1-scholar.4",
+        "collaborationPlugin": "dsh-lab-scholar-collab@0.1.1",
+        "runtimeDependenciesBundled": true,
+        "additionalPluginsRequired": 0
+      }
+    },
+    {
+      "name": "Real batch and team handoff",
+      "type": "data",
+      "produced_by": [
+        "real-use-json",
+        "real-use-report",
+        "actual-use-overview"
+      ],
+      "comparison_method": "exact_match",
+      "expected_value": {
+        "papers": 7,
+        "analysisDone": 6,
+        "analysisFailed": 1,
+        "filterEvents": 74,
+        "evidenceScope": "abstract",
+        "teamMembers": 2,
+        "sharedPapers": 1,
+        "claims": 1,
+        "annotations": 1,
+        "realCollaborators": 1
+      }
+    },
+    {
+      "name": "Collaboration demo fixture",
+      "type": "data",
+      "produced_by": [
+        "collaboration-demo"
+      ],
+      "comparison_method": "exact_match",
+      "expected_value": {
+        "fixture": true,
+        "papers": 6,
+        "claims": 2,
+        "annotations": 9
+      }
+    },
+    {
+      "name": "Privacy-bounded outputs",
+      "type": "metric",
+      "produced_by": [
+        "verification-summary",
+        "real-use-receipt"
+      ],
+      "comparison_method": "exact_match",
+      "expected_value": {
+        "credentialFiles": 0,
+        "mailAddresses": 0,
+        "privateKeys": 0,
+        "localAbsolutePaths": 0,
+        "analysisSessionIds": 0
+      }
+    }
+  ],
+  "data_sources": [
+    {
+      "name": "Author's local plugin data (not shipped; de-identified projection only)",
+      "path": "real-use/scholar-pipeline.sanitized.json"
+    },
+    {
+      "name": "Plugin-provided fictional sandbox fixtures",
+      "path": "samples/sandbox/team.json"
+    },
+    {
+      "name": "Public paper sample (Attention Is All You Need, arXiv:1706.03762)",
+      "path": "samples/scholar-paper-import.md"
+    }
+  ],
+  "agents_used": [
+    {
+      "agent_id": "lead",
+      "role": "Package two unmodified plugins, build de-identified evidence, run offline verification, submit through the platform API"
+    }
+  ],
+  "characterization": {
+    "path": "characterization.json"
+  },
+  "trace": "trace/trace.jsonl",
+  "provenance": {
+    "created_by": "mixed",
+    "platform": "Playground",
+    "toolchain": "DeepSeek Harness 0.2.2-rc.5; Node.js 24.16.0; Python 3.9.6"
+  },
+  "handoff": {
+    "status": "partial",
+    "hypothesis": "A shared literature pool with claims, annotations and sanitized export removes the screenshot/chat handoff between the tracking member and the discussing member; the live space now has two members and one real claim.",
+    "next_suggestion": "Reviewer: install both directories from plugin/ in DSH 0.2.2-rc.5, run the offline verifier, exercise the sandbox claim/annotation flow, then ask a second lab member to complete collaboration/handoff-checklist.md and compare the exported package.",
+    "next_owner_hint": {
+      "modality": "execution",
+      "suggested_role": "human",
+      "rationale": "A real second member and live mailbox/Supabase credentials are required for the remaining collaboration and live-use evidence; they cannot be synthesized offline."
+    },
+    "modality_notes": {
+      "execution": "Offline verifier is reproducible without credentials; plugin packages and real-use projection are included.",
+      "trace": "Actual local verification call/result/artifact steps; the protocol cost value is a labelled estimate, not an invoice.",
+      "characterization": "Challenge-defined delivery targets, not a paper-reproduction benchmark.",
+      "knowledge": "The collaboration protocol and privacy boundary are documented in collaboration/ and docs/validation/."
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "lab-scholar-collab-real-use/v1",
+  "fixture": false,
+  "notice": "This is a de-identified projection of the author's own local DSH data. It is single-user evidence, not a claim that a second person used the plugin. Paper titles/DOIs/journals are public bibliographic fields; no mail body, address, account binding, session ID, message UID or model output is included.",
+  "capturedAt": "2026-12-04T11:31:24Z",
+  "environment": {
+    "dsh": "0.2.2-rc.5",
+    "mode": "cloud",
+    "node": "24.16.0"
+  },
+  "pipeline": {
+    "mailAccountBound": true,
+    "autoSyncMinutes": 15,
+    "hasSynced": true,
+    "lastSyncAt": "2026-12-04T11:16:40.173Z",
+    "manualBackfillUsed": false,
+    "filterEvents": 74,
+    "filterStatusCounts": {
+      "dropped": 6,
+      "error": 59,
+      "kept": 9
+    },
+    "filterReasonCounts": {
+      "accepted=1": 3,
+      "accepted=2": 1,
+      "accepted=3": 1,
+      "auto-discovered-author": 4,
+      "recommended-or-related": 3,
+      "sender-not-scholar": 3,
+      "sync-error: account not configured": 6,
+      "sync-error: account not yet authorized": 4,
+      "sync-error: connection timeout/abort": 15,
+      "sync-error: dns/network resolution": 34
+    },
+    "keptEvents": 9,
+    "papersInserted": 7,
+    "filterFirstAt": "2026-12-03T11:35:36.880Z",
+    "filterLastAt": "2026-12-04T11:01:35.311Z",
+    "papers": 7,
+    "analysisStatusCounts": {
+      "done": 6,
+      "failed": 1
+    },
+    "evidenceScopeCounts": {
+      "abstract": 7
+    },
+    "paperTypeCounts": {
+      "Research": 5,
+      "Review": 2
+    },
+    "autoDiscoveredAuthors": 4,
+    "followedAuthors": 4,
+    "dismissed": 3,
+    "sharedToTeam": 1,
+    "favorite": 0,
+    "read": 0
+  },
+  "papers": [
+    {
+      "title": "Resistance to BET Inhibitors in NSCLC: Molecular Pathways, Metabolic–Epigenetic Crosstalk and the Emerging Role of BRD2",
+      "doi": "10.3390/ijms272310808",
+      "journal": "International Journal of Molecular Sciences",
+      "publishedAt": "2026-11-28",
+      "paperType": "Review",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 18,
+      "dismissed": false,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "Proofreading Machines: Reachability of a Template Reader on the Substituted-Chrysene Lattice, and the Information Bought with Fuel",
+      "doi": "10.68366/navbgz31",
+      "journal": "Annals of the Chrysene Formalism",
+      "publishedAt": "2026-11-28",
+      "paperType": "Research",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 46,
+      "dismissed": true,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "Mechanistic insights into polyamine-regulated antizyme +1 ribosomal frameshifting",
+      "doi": "10.1038/s44318-026-00981-z",
+      "journal": "The EMBO Journal",
+      "publishedAt": "2026-11-28",
+      "paperType": "Research",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 58,
+      "dismissed": false,
+      "sharedToTeam": true,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "Irreversibility in Protein Folding: For the Many, Not the Few",
+      "doi": "10.1021/acs.accounts.6c00820",
+      "journal": "Accounts of Chemical Research",
+      "publishedAt": "2026-11-28",
+      "paperType": "Research",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 56,
+      "dismissed": false,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "The role of protein SUMOylation in cancer immunotherapy and its therapeutic strategies",
+      "doi": "10.3389/or.2026.1987360",
+      "journal": "Oncology Reviews",
+      "publishedAt": "2026-11-10",
+      "paperType": "Review",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 12,
+      "dismissed": false,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "The Regulation of DNA Replication by Arginine Methylation",
+      "doi": "",
+      "journal": "TSpace (University of Toronto)",
+      "publishedAt": "2025-10-01",
+      "paperType": "Research",
+      "evidenceScope": "abstract",
+      "analysisStatus": "done",
+      "analysisScore": 38,
+      "dismissed": true,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    },
+    {
+      "title": "ATAD1 at Mitochondria-ER Contact Sites Facilitates Mislocalized Protein Transfer to the ER",
+      "doi": "",
+      "journal": "",
+      "publishedAt": "",
+      "paperType": "Research",
+      "evidenceScope": "abstract",
+      "analysisStatus": "failed",
+      "analysisScore": 0,
+      "dismissed": true,
+      "sharedToTeam": false,
+      "favorite": false,
+      "read": false
+    }
+  ],
+  "teamSpace": {
+    "configured": true,
+    "members": 2,
+    "sharedPapers": 1,
+    "annotations": 1,
+    "claimedBySecondMember": true,
+    "sharedByAuthor": true,
+    "annotationByAuthor": true,
+    "capturedAt": "2026-12-04T11:46:00Z",
+    "note": "Live Supabase snapshot (read-only query): two lab members, one shared paper claimed by the second member, one annotation by the author. Names and IDs are not included."
+  },
+  "sanitization": {
+    "schema": "lab-scholar-collab-sanitization/v1",
+    "sourceFiles": [
+      {
+        "name": "library.json",
+        "bytes": 68590,
+        "sha256": "a0cc795dd118b0676e2ebab8c95def8d9114e072e1030fc88f2b09044c2020cd"
+      },
+      {
+        "name": "filter-log.json",
+        "bytes": 19648,
+        "sha256": "b056f0807e4410862367de8b7bfe581573ee83df3c51695ce1092b30055e09ed"
+      },
+      {
+        "name": "settings.json",
+        "bytes": 579,
+        "sha256": "37f607e22ca6292a0be8f8a235cbe920d3708c7d761a3712867e350d5620926f"
+      },
+      {
+        "name": "followed_authors.json",
+        "bytes": 809,
+        "sha256": "941df75d3c62528c1a538841ed7c20665814df79d7855ae8818a84a3f4e7d206"
+      }
+    ],
+    "retained": [
+      "aggregate counts",
+      "paper title",
+      "DOI",
+      "journal",
+      "publication date",
+      "paper type",
+      "evidence scope",
+      "analysis status",
+      "AI score (integer)"
+    ],
+    "removed": [
+      "mail address and account binding",
+      "member/display names and member IDs",
+      "mail subject/body",
+      "abstract and model-generated text",
+      "analysis session IDs",
+      "message UIDs and watermarks",
+      "Supabase URL/key/space ID",
+      "local absolute paths",
+      "followed-author names"
+    ],
+    "rules": [
+      "Only the author's own data directory is read; it is not copied.",
+      "Free-text fields are never emitted, only enumerated status values.",
+      "The sandbox collaboration demo is emitted with fixture=true and fictional labels."
+    ]
+  },
+  "realCollaborators": 1
+}

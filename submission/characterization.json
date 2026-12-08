@@ -1,0 +1,170 @@
+{
+  "deviations_from_paper": [
+    {
+      "target": "Two-plugin package",
+      "metric": "exact_match",
+      "reference_value": {
+        "emailPlugin": "dsh-email@1.0.1-scholar.4",
+        "collaborationPlugin": "dsh-lab-scholar-collab@0.1.1",
+        "runtimeDependenciesBundled": true,
+        "additionalPluginsRequired": 0
+      },
+      "actual_value": {
+        "emailPlugin": "dsh-email@1.0.1-scholar.4",
+        "collaborationPlugin": "dsh-lab-scholar-collab@0.1.1",
+        "runtimeDependenciesBundled": true,
+        "additionalPluginsRequired": 0
+      },
+      "score": 1,
+      "evidence_artifact": "verification-summary",
+      "verifier_script": "src/verify_delivery.py",
+      "explanation": "Challenge-defined delivery check, not a paper comparison. Both archives and unpacked trees are hash-checked; dsh-email is the runtime dependency of the collaboration plugin, so both are bundled."
+    },
+    {
+      "target": "Real batch and team handoff",
+      "metric": "exact_match",
+      "reference_value": {
+        "papers": 7,
+        "analysisDone": 6,
+        "analysisFailed": 1,
+        "filterEvents": 74,
+        "evidenceScope": "abstract",
+        "teamMembers": 2,
+        "sharedPapers": 1,
+        "claims": 1,
+        "annotations": 1,
+        "realCollaborators": 1
+      },
+      "actual_value": {
+        "papers": 7,
+        "analysisDone": 6,
+        "analysisFailed": 1,
+        "filterEvents": 74,
+        "evidenceScope": "abstract",
+        "teamMembers": 2,
+        "sharedPapers": 1,
+        "claims": 1,
+        "annotations": 1,
+        "realCollaborators": 1
+      },
+      "score": 1,
+      "evidence_artifact": "real-use-json",
+      "verifier_script": "src/verify_delivery.py",
+      "explanation": "Counts are recomputed from the de-identified projection of the author's run data plus a read-only live Supabase count: 2 members, 1 shared paper claimed by the second member, 1 annotation by the author."
+    },
+    {
+      "target": "Collaboration demo fixture",
+      "metric": "exact_match",
+      "reference_value": {
+        "fixture": true,
+        "papers": 6,
+        "claims": 2,
+        "annotations": 9
+      },
+      "actual_value": {
+        "fixture": true,
+        "papers": 6,
+        "claims": 2,
+        "annotations": 9
+      },
+      "score": 1,
+      "evidence_artifact": "collaboration-demo",
+      "verifier_script": "src/verify_delivery.py",
+      "explanation": "The sandbox demo proves the interaction contract (shared pool, atomic claim, annotation, export) but is explicitly fictional and not a real collaborator record."
+    },
+    {
+      "target": "Privacy-bounded outputs",
+      "metric": "exact_match",
+      "reference_value": {
+        "credentialFiles": 0,
+        "mailAddresses": 0,
+        "privateKeys": 0,
+        "localAbsolutePaths": 0,
+        "analysisSessionIds": 0
+      },
+      "actual_value": {
+        "credentialFiles": 0,
+        "mailAddresses": 0,
+        "privateKeys": 0,
+        "localAbsolutePaths": 0,
+        "analysisSessionIds": 0
+      },
+      "score": 1,
+      "evidence_artifact": "verification-summary",
+      "verifier_script": "src/verify_delivery.py",
+      "explanation": "Automated scan of reviewer-facing files for credentials, absolute user paths, session IDs and private keys; the original private data directory is not shipped."
+    },
+    {
+      "target": "Real collaborator coverage",
+      "metric": "exact_match",
+      "reference_value": {
+        "realCollaborators": 1
+      },
+      "actual_value": {
+        "realCollaborators": 1
+      },
+      "score": 1,
+      "evidence_artifact": "verification-summary",
+      "verifier_script": "src/verify_delivery.py",
+      "explanation": "A second member actually claimed the shared paper in the live cloud space on 2026-12-04. This satisfies at least one real collaborator interaction, but the evidence is only one paper/one claim, so it is not a stable multi-round workflow."
+    }
+  ],
+  "envelope": [
+    {
+      "param": "real_papers",
+      "min": 7,
+      "max": 7,
+      "unit": "papers",
+      "tested": true
+    },
+    {
+      "param": "filter_events",
+      "min": 74,
+      "max": 74,
+      "unit": "events",
+      "tested": true
+    },
+    {
+      "param": "team_members",
+      "min": 2,
+      "max": 2,
+      "unit": "members",
+      "tested": true
+    },
+    {
+      "param": "sandbox_annotations",
+      "min": 9,
+      "max": 9,
+      "unit": "annotations",
+      "tested": true
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "Mail server is unreachable (DNS/network/proxy) or the account is not yet authorized.",
+      "symptom": "Auto-sync records an error and inserts no papers; 59 real error events (34 DNS, 15 timeout, 6 unconfigured, 4 unauthorized) are preserved in the projection.",
+      "evidence_artifact": "real-use-json"
+    },
+    {
+      "condition": "The model analysis session fails or times out for one paper.",
+      "symptom": "The card remains in failed state; it is not replaced with a fabricated success. 1 of 7 real papers exercises this.",
+      "evidence_artifact": "real-use-json"
+    },
+    {
+      "condition": "Only one shared paper and one claim have been exercised by two real members.",
+      "symptom": "The two-person workflow has only one real round-trip; repeated handoff, conflict resolution and cross-device polling are not yet evidenced.",
+      "evidence_artifact": "collaboration-demo"
+    },
+    {
+      "condition": "No legal full text is available and only abstract/metadata is retrieved.",
+      "symptom": "Evidence scope stays abstract; full-text conclusions are not claimed. All 7 real papers exercise this boundary.",
+      "evidence_artifact": "real-use-json"
+    },
+    {
+      "condition": "Live Supabase project is not configured or reachable.",
+      "symptom": "Cloud mode stays unconfigured with an explicit error and does not silently fall back to sandbox; offline tests use a mock fetch only.",
+      "evidence_artifact": "verification-summary"
+    }
+  ],
+  "sensitivity": []
+}

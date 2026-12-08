@@ -1,0 +1,251 @@
+{
+  "schema": "lab-scholar-collab-verification/v1",
+  "generatedAt": "2026-12-04T11:53:24.304175Z",
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "pass": true,
+  "checks": [
+    {
+      "id": "email.archive",
+      "ok": true,
+      "detail": "dsh-email-1.0.1-scholar.4.tgz + dsh-email"
+    },
+    {
+      "id": "email.file_count",
+      "ok": true,
+      "detail": "140 files in archive"
+    },
+    {
+      "id": "email.lib_present",
+      "ok": true,
+      "detail": "lib/ shipped"
+    },
+    {
+      "id": "email.version",
+      "ok": true,
+      "detail": "1.0.1-scholar.4 == 1.0.1-scholar.4"
+    },
+    {
+      "id": "email.has_lib_index.js",
+      "ok": true,
+      "detail": "lib/index.js present"
+    },
+    {
+      "id": "email.has_lib_client.js",
+      "ok": true,
+      "detail": "lib/client.js present"
+    },
+    {
+      "id": "email.has_cordis.patch.yml",
+      "ok": true,
+      "detail": "cordis.patch.yml present"
+    },
+    {
+      "id": "email.has_README.md",
+      "ok": true,
+      "detail": "README.md present"
+    },
+    {
+      "id": "email.unpacked_matches_archive",
+      "ok": true,
+      "detail": "140 files identical"
+    },
+    {
+      "id": "collab.archive",
+      "ok": true,
+      "detail": "dsh-lab-scholar-collab-0.1.1.tgz + dsh-lab-scholar-collab"
+    },
+    {
+      "id": "collab.file_count",
+      "ok": true,
+      "detail": "105 files in archive"
+    },
+    {
+      "id": "collab.lib_present",
+      "ok": true,
+      "detail": "lib/ shipped"
+    },
+    {
+      "id": "collab.version",
+      "ok": true,
+      "detail": "0.1.1 == 0.1.1"
+    },
+    {
+      "id": "collab.has_lib_index.js",
+      "ok": true,
+      "detail": "lib/index.js present"
+    },
+    {
+      "id": "collab.has_lib_client.js",
+      "ok": true,
+      "detail": "lib/client.js present"
+    },
+    {
+      "id": "collab.has_supabase_schema.sql",
+      "ok": true,
+      "detail": "supabase/schema.sql present"
+    },
+    {
+      "id": "collab.has_cordis.patch.yml",
+      "ok": true,
+      "detail": "cordis.patch.yml present"
+    },
+    {
+      "id": "collab.unpacked_matches_archive",
+      "ok": true,
+      "detail": "105 files identical"
+    },
+    {
+      "id": "integrity.manifest",
+      "ok": true,
+      "detail": "245 recorded files match"
+    },
+    {
+      "id": "readme.required_terms",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "readme.has_privacy_boundary",
+      "ok": true,
+      "detail": "privacy section present"
+    },
+    {
+      "id": "readme.has_install_order",
+      "ok": true,
+      "detail": "installation order present"
+    },
+    {
+      "id": "real_use.fixture_false",
+      "ok": true,
+      "detail": "fixture=false"
+    },
+    {
+      "id": "real_use.papers_count",
+      "ok": true,
+      "detail": "papers=7 listed=7"
+    },
+    {
+      "id": "real_use.analysis_counts",
+      "ok": true,
+      "detail": "done=6 failed=1"
+    },
+    {
+      "id": "real_use.evidence_scope",
+      "ok": true,
+      "detail": "abstract=7"
+    },
+    {
+      "id": "real_use.filter_events",
+      "ok": true,
+      "detail": "74 filter events"
+    },
+    {
+      "id": "real_use.inserted",
+      "ok": true,
+      "detail": "7 inserted"
+    },
+    {
+      "id": "real_use.team_collaboration",
+      "ok": true,
+      "detail": "team members=2 shared=1 annotations=1 claimed_by_second=true"
+    },
+    {
+      "id": "real_use.real_collaborator",
+      "ok": true,
+      "detail": "real collaborators=1"
+    },
+    {
+      "id": "real_use.no_free_text_fields",
+      "ok": true,
+      "detail": "no forbidden paper fields"
+    },
+    {
+      "id": "real_use.no_session_ids",
+      "ok": true,
+      "detail": "no session/UID fields"
+    },
+    {
+      "id": "collab.fixture",
+      "ok": true,
+      "detail": "fixture=true"
+    },
+    {
+      "id": "collab.notice",
+      "ok": true,
+      "detail": "fictional notice present"
+    },
+    {
+      "id": "collab.papers",
+      "ok": true,
+      "detail": "6 demo papers"
+    },
+    {
+      "id": "collab.claims",
+      "ok": true,
+      "detail": "2 demo claims"
+    },
+    {
+      "id": "collab.annotations",
+      "ok": true,
+      "detail": "9 demo annotations"
+    },
+    {
+      "id": "collab.status_disclosed",
+      "ok": true,
+      "detail": "two-member collaboration status disclosed"
+    },
+    {
+      "id": "privacy.no_personal_or_secret_patterns",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "id": "privacy.no_local_config",
+      "ok": true,
+      "detail": "no local Supabase config"
+    },
+    {
+      "id": "privacy.no_dotenv",
+      "ok": true,
+      "detail": "no env files"
+    },
+    {
+      "id": "sample.manual_import",
+      "ok": true,
+      "detail": "Attention sample present"
+    },
+    {
+      "id": "sample.sandbox_fixtures",
+      "ok": true,
+      "detail": "sandbox fixtures present"
+    },
+    {
+      "id": "sample.fixture_marker.personal",
+      "ok": true,
+      "detail": "fixture marker"
+    },
+    {
+      "id": "sample.fixture_marker.team",
+      "ok": true,
+      "detail": "fixture marker"
+    },
+    {
+      "id": "overview.svg",
+      "ok": true,
+      "detail": "actual-use-overview.svg"
+    }
+  ],
+  "metrics": {
+    "packagedPlugins": 2,
+    "pluginArchives": 2,
+    "realPapers": 7,
+    "filterEvents": 74,
+    "teamMembers": 2,
+    "sharedPapers": 1,
+    "claims": 1,
+    "annotations": 1,
+    "realCollaborators": 1
+  }
+}
